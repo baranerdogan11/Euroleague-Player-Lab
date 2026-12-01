@@ -1,6 +1,8 @@
 {
- "checked": "2026-11-30 03:51 UTC",
- "against": "2026-11-29 03:14 UTC",
+ "checked": "2026-12-01 07:22 UTC",
+ "against": "2026-11-30 03:51 UTC",
  "failures": [],
- "warnings": []
+ "warnings": [
+  "1 player line(s) gone: KONCHAR, JOHN (OLY)"
+ ]
 }
