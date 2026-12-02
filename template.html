@@ -1464,6 +1464,7 @@ html[data-look="club"] .gm-wp-k .medal{width:24px;height:24px;border-width:1.5px
 .gm-steps button:focus-visible{outline:2px solid var(--gc);outline-offset:2px}
 .gm-steps svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
 .gm-wp-at{position:absolute;top:4px;z-index:1;padding:6px 10px;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--sans);font-weight:700;font-size:13px;line-height:1.2;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+.gm-wp-at i{display:block;margin-top:3px;font-style:normal;font-weight:400;font-size:12px;color:var(--muted)}
 .gm-wp-at small{display:block;margin-bottom:3px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .gm-wp-x{grid-column:2;position:relative;height:16px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .gm-wp-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
@@ -3936,15 +3937,18 @@ const GAME = (() => {
     const mb = e.target.closest('button[data-min]'); if (mb && G && G.sc && G.wp) { const go = +mb.dataset.min; minAt((st.min == null ? (go > 0 ? 0 : G.wp.len / 60) : st.min) + go); return; }
   });
   el.addEventListener('input', e => { if (e.target.id === 'gm-min') minAt(+e.target.value); });
-  // the timeline at minute m: the slider, the plot's cursor and a card with the score, and the scoreboard at that minute
-  function minAt(m){
+  // the timeline at minute m: the slider, the plot's cursor and a card with the score and the win chance, and the scoreboard
+  // at that minute; a mouse over the chart only previews a minute (pin false), the slider, the buttons and a finger choose it
+  function minAt(m, pin = true){
     const plot = el.querySelector('#gm-wp'), sl = el.querySelector('#gm-min'); if (!plot || !sl || !G || !G.sc || !G.wp) return;
-    const W = G.wp; st.min = Math.max(0, Math.min(W.len / 60, m));
-    const sec = st.min * 60, [h, a] = G.sc[st.min], v = W.v[Math.min(W.v.length - 1, Math.round(sec / W.step))], x = 100 * sec / W.len, when = minWhen(st.min);
-    sl.value = String(st.min); sl.classList.add('on'); sl.setAttribute('aria-valuetext', `${when}, ${shortName(G.home)} ${h} – ${a} ${shortName(G.away)}`);
+    const W = G.wp; m = Math.max(0, Math.min(W.len / 60, Math.round(m)));
+    if (pin) st.min = m;
+    const sec = m * 60, [h, a] = G.sc[m], v = W.v[Math.min(W.v.length - 1, Math.round(sec / W.step))], x = 100 * sec / W.len, when = minWhen(m);
+    const fav = v >= 500 ? G.home : G.away, pc = Math.round((v >= 500 ? v : 1000 - v) / 10);
+    sl.value = String(m); sl.classList.add('on'); sl.setAttribute('aria-valuetext', `${when}, ${shortName(G.home)} ${h} – ${a} ${shortName(G.away)}`);
     plot.classList.add('on'); plot.querySelector('.gm-wp-cur').style.left = `${x}%`; const d = plot.querySelector('.gm-wp-dot'); d.style.left = `${x}%`; d.style.top = `${100 - v / 10}%`;
     const at = plot.querySelector('.gm-wp-at'); at.hidden = false;
-    at.innerHTML = `<small>${when}</small><span lang="en">${shortName(G.home)}</span> ${h} – ${a} <span lang="en">${shortName(G.away)}</span>`;
+    at.innerHTML = `<small>${when}</small><span lang="en">${shortName(G.home)}</span> ${h} – ${a} <span lang="en">${shortName(G.away)}</span><i><span lang="en">${shortName(fav)}</span> ${pc}%</i>`;
     at.style.left = `clamp(0px, calc(${x}% - ${at.offsetWidth / 2}px), calc(100% - ${at.offsetWidth}px))`;
     boardAt(h, a, when);
   }
@@ -3963,16 +3967,27 @@ const GAME = (() => {
   const shotTip = (e, c) => { const k = sides().indexOf(side()), s = G.shots.filter(x => x[0] === k)[+c.dataset.i]; if (!s) return; const b = names()[s[1]];
     showTip(e, `<b lang="en">${b ? full(b[B.name]) : s[1]}</b><br>${s[4] ? t('Made') : t('Missed')} · ${s[5] === 3 ? '3P' : '2P'} · ${t('minute {m}', {m: s[6]})}${s[7] != null ? ` · xFG ${(100 * s[7]).toFixed(0)}%` : ''}${s[4] && s[8] === 1 ? ' · ' + t('assisted') : ''}`); };
   el.addEventListener('pointermove', e => { const c = e.target.closest('#gm-court circle[data-i]'); if (c && e.pointerType === 'mouse') shotTip(e, c); else if (e.pointerType === 'mouse') hideTip(); });
+  // the chart drives the timeline when the game has one: the minute under the pointer, held where a finger lifts
+  let hov = false;
   const wpTip = e => { const plot = e.target.closest('#gm-wp'); if (!plot || !G || !G.wp) return false; const W = G.wp, r = plot.getBoundingClientRect(), n = +plot.dataset.n;
+    if (G.sc && el.querySelector('#gm-min')) { hov = true; hideTip(); minAt((e.clientX - r.left) / r.width * W.len / 60, e.pointerType !== 'mouse' || e.buttons > 0); return true; }
     const i = Math.max(0, Math.min(n, Math.round((e.clientX - r.left) / r.width * W.len / W.step))), sec = Math.min(W.len, i * W.step), v = W.v[i], m = W.m ? W.m[i] : null;
     const fav = v >= 500 ? G.home : G.away, pc = Math.round((v >= 500 ? v : 1000 - v) / 10), x = 100 * sec / W.len;
     plot.classList.add('on'); plot.querySelector('.gm-wp-cur').style.left = `${x}%`; const d = plot.querySelector('.gm-wp-dot'); d.style.left = `${x}%`; d.style.top = `${100 - v / 10}%`;
     const at = plot.querySelector('.gm-wp-at'); if (at) at.hidden = true;
     const lead = m == null ? '' : m === 0 ? ` · ${t('Tied')}` : ` · <span lang="en">${shortName(m > 0 ? G.home : G.away)}</span> +${Math.abs(m)}`;
     showTip(e, `<b>${i === n ? t('Final') : wpWhen(sec)}</b><br><span lang="en">${shortName(fav)}</span> ${pc}%${lead}`); return true; };
-  const wpOff = () => { if (st.min != null && el.querySelector('#gm-min')) return minAt(st.min); const plot = el.querySelector('#gm-wp'); if (plot) plot.classList.remove('on'); };
+  // off the chart: back to the chosen minute, or to the final when none is chosen (only once, so a slider drag is left alone)
+  const wpOff = () => {
+    if (el.querySelector('#gm-min')) {
+      if (!hov) return; hov = false;
+      if (st.min != null) return minAt(st.min);
+      const sl = el.querySelector('#gm-min'), at = el.querySelector('#gm-wp .gm-wp-at');
+      sl.value = sl.max; sl.classList.remove('on'); sl.setAttribute('aria-valuetext', t('Final')); if (at) at.hidden = true; boardAt();
+    }
+    const plot = el.querySelector('#gm-wp'); if (plot) plot.classList.remove('on'); };
   el.addEventListener('pointermove', e => { if (!wpTip(e) && el.querySelector('#gm-wp.on')) { wpOff(); hideTip(); } });
-  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !wpTip(e)) wpOff(); });
+  el.addEventListener('pointerdown', e => { if (!wpTip(e) && e.pointerType !== 'mouse') wpOff(); });
   el.addEventListener('pointerleave', wpOff);
   el.addEventListener('pointerleave', hideTip);
   el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const c = e.target.closest('#gm-court circle[data-i]'); if (c) shotTip(e, c); else hideTip(); });

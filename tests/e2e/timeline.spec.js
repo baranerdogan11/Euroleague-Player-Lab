@@ -69,14 +69,35 @@ for (const [name, dev, lang, theme] of [['desktop', DESKTOP, 'en', 'light'], ['p
       expect(await value(page)).toBe(4);
       expect(await board(page)).toEqual([...g.sc[4], true]);
       if (name === 'desktop') {
-        // a hover on the chart reads its own moment; leaving it goes back to the slider's minute
+        // a hover on the chart previews the minute under the pointer (score and scoreboard); leaving it goes back to the
+        // slider's minute; a click holds the minute, and a real drag of the slider moves it
         const r = await page.$eval('#gm-wp', el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+        const mins = END(g.q.length) / 60, at = f => Math.round(f * mins);
         await page.mouse.move(r[0] + r[2] * 0.8, r[1] + r[3] / 2);
-        expect(await page.$eval('#gm-wp .gm-wp-at', el => el.hidden)).toBe(true);
+        expect(await board(page), 'hover shows the minute under the pointer').toEqual([...g.sc[at(0.8)], true]);
+        expect(await page.textContent('#gm-wp .gm-wp-at')).toContain(`${g.sc[at(0.8)][0]} – ${g.sc[at(0.8)][1]}`);
         await page.mouse.move(r[0] + r[2] / 2, r[1] - 80);
-        expect(await page.$eval('#gm-wp .gm-wp-at', el => el.hidden)).toBe(false);
-        expect(await board(page)).toEqual([...g.sc[4], true]);
+        expect(await board(page), 'back to minute 4').toEqual([...g.sc[4], true]);
+        expect(await value(page)).toBe(4);
+        await page.mouse.click(r[0] + r[2] * 0.25, r[1] + r[3] / 2);
+        await page.mouse.move(r[0] + r[2] / 2, r[1] - 80);
+        expect(await value(page), 'a click holds its minute').toBe(at(0.25));
+        expect(await board(page)).toEqual([...g.sc[at(0.25)], true]);
+        const s = await page.$eval('#gm-min', el => { const b = el.getBoundingClientRect(); return [b.left + 11, b.top + b.height / 2, b.width - 22]; });
+        const x0 = s[0] + s[2] * at(0.25) / mins;
+        await page.mouse.move(x0, s[1]);
+        await page.mouse.down();
+        for (let i = 1; i <= 8; i++) await page.mouse.move(x0 + i * s[2] / mins, s[1]);
+        await page.mouse.up();
+        expect(await value(page), 'a drag of the slider moves it minute by minute').toBe(at(0.25) + 8);
+        expect(await board(page)).toEqual([...g.sc[at(0.25) + 8], true]);
       } else {
+        // a tap on the chart chooses the minute under the finger
+        const r = await page.$eval('#gm-wp', el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+        const m = Math.round(0.6 * END(g.q.length) / 60);
+        await page.touchscreen.tap(r[0] + r[2] * 0.6, r[1] + r[3] / 2);
+        expect(await value(page), 'a tap chooses its minute').toBe(m);
+        expect(await board(page)).toEqual([...g.sc[m], true]);
         await noSidewaysScroll(page, 'game page');
       }
       await setMinute(page, Math.round(mins * 0.55));
