@@ -36,4 +36,12 @@ c = winprob.curve(coef, evs, {"home": "H", "away": "A", "home_score": 5, "away_s
 assert c["len"] == 2400 and len(c["v"]) == 2400 // winprob.STEP + 1 == len(c["m"]), "one value every STEP seconds plus the final"
 assert c["v"][0] == round(1000 * winprob.prob(coef, 0, 1, 0, 0)) and c["v"][-1] == 1000 and c["m"][-1] == 3, f"start {c['v'][0]}, end {c['v'][-1]}"
 assert all(0 <= v <= 1000 for v in c["v"])
+sc = winprob.minute_scores(evs, 4)
+assert len(sc) == 41 and sc[0] == [0, 0] and sc[-1] == [5, 2], f"one score a minute from 0-0 to the final: {sc[0]} {sc[-1]}"
+assert sc[1] == [2, 0] and sc[14] == [2, 0] and sc[15] == [3, 0], f"the second-quarter free throw lands at its clock: {sc[13:16]}"
+assert sc[37] == [3, 0] and sc[38] == [5, 0] and sc[39] == [5, 2], f"the fourth quarter: {sc[36:40]}"
+late = winprob.minute_scores(evs + [e(7, 3, "H", "2FGM", None, 5, None)], 4)
+assert late[30] == [5, 0] and late[29] == [3, 0], f"a basket the feed left without a clock counts at its period's buzzer: {late[28:31]}"
+ot = winprob.minute_scores(evs + [e(10, 5, "H", "2FGM", 0, 7, 2)], 5)
+assert len(ot) == 46 and ot[-1] == [7, 2] and ot[40] == [5, 2], f"an overtime adds five minutes, a basket at its buzzer counts: {ot[40:]}"
 print("win probability self-test: PASS")

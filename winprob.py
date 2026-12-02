@@ -74,6 +74,28 @@ def states(evs, home, away):
     return out
 
 
+def minute_scores(evs, periods):
+    """The running score [home, away] at every whole minute of game time, tip-off (0-0) to the last buzzer: the score after
+    the last event at or before that minute, so a period's last minute holds free throws taken after its buzzer.
+    evs: as for states(); periods: the number of periods played (4, or more with overtime)."""
+    when = lambda e: (e["period"], -(e["clock_sec"] if e["clock_sec"] is not None else 601 if e["playtype"] == "BP" else -1), e["seq"])
+    h = a = 0
+    timed = []
+    for e in sorted(evs, key=when):
+        h, a = max(h, e["score_home"] or 0), max(a, e["score_away"] or 0)
+        # an event the feed left without a clock sorts last in its period (when), so it counts at the period's buzzer
+        cs = e["clock_sec"] if e["clock_sec"] is not None else None if e["playtype"] == "BP" else 0
+        if cs is not None:
+            timed.append((elapsed(e["period"], cs), h, a))
+    out, i, last = [], 0, [0, 0]
+    for t in range(0, length(periods) + 1, 60):
+        while i < len(timed) and timed[i][0] <= t:
+            last = list(timed[i][1:])
+            i += 1
+        out.append(last)
+    return out
+
+
 def features(margin, f, strength, ball):
     r = math.sqrt(f)
     return [margin / r, r, strength * r, ball / r]

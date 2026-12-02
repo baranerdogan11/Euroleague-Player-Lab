@@ -1447,6 +1447,24 @@ html[data-look="club"] .gm-wp-k .medal{width:24px;height:24px;border-width:1.5px
 .gm-wp-cur{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--ink);opacity:0;pointer-events:none}
 .gm-wp-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid var(--panel);background:var(--ink);opacity:0;pointer-events:none}
 .gm-wp-plot.on .gm-wp-cur,.gm-wp-plot.on .gm-wp-dot{opacity:1}
+/* the timeline: a minute slider as wide as the plot, its handle's centre on the plot's cursor, step buttons in the heading */
+.gm-min{grid-column:2;display:block;box-sizing:border-box;width:calc(100% + 22px);height:30px;margin:0 0 0 -11px;padding:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.gm-min::-webkit-slider-runnable-track{height:30px;background:linear-gradient(var(--ink),var(--ink)) 11px 50%/calc(100% - 22px) 2px no-repeat}
+.gm-min::-moz-range-track{height:30px;background:linear-gradient(var(--ink),var(--ink)) 11px 50%/calc(100% - 22px) 2px no-repeat}
+.gm-min::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:4px;border:2px solid var(--ink);border-radius:0;background:var(--panel);box-shadow:2px 2px 0 var(--ink)}
+.gm-min::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border:2px solid var(--ink);border-radius:0;background:var(--panel);box-shadow:2px 2px 0 var(--ink)}
+.gm-min.on::-webkit-slider-thumb{background:var(--gc)}
+.gm-min.on::-moz-range-thumb{background:var(--gc)}
+.gm-min:focus{outline:0}
+.gm-min:focus-visible::-webkit-slider-thumb{outline:2px solid var(--gc);outline-offset:2px}
+.gm-min:focus-visible::-moz-range-thumb{outline:2px solid var(--gc);outline-offset:2px}
+.gm-steps{display:flex;gap:10px;margin-left:auto}
+.gm-steps button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:2px solid var(--ink);border-radius:0;background:var(--panel);color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.gm-steps button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.gm-steps button:focus-visible{outline:2px solid var(--gc);outline-offset:2px}
+.gm-steps svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square}
+.gm-wp-at{position:absolute;top:4px;z-index:1;padding:6px 10px;background:var(--panel);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--sans);font-weight:700;font-size:13px;line-height:1.2;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none}
+.gm-wp-at small{display:block;margin-bottom:3px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .gm-wp-x{grid-column:2;position:relative;height:16px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .gm-wp-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .gm-ldr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -1562,7 +1580,7 @@ html[data-look="club"] #games .cv-game{border-radius:0;border-bottom-color:var(-
   .gm-tabs{top:56px}.gm-tabs-in{padding:0 4px}.gm-tabs button{flex:1 0 auto;padding:15px 10px 13px;font-size:15px}
   .gm-ldr{gap:8px}.gm-ldr-c{padding:10px 8px 12px}.gm-ldr-c .ph{width:48px;height:48px}.gm-ldr-c .p em{font-size:30px}.gm-ldr-c .p{font-size:12px}.gm-ldr-c .duel{gap:4px}.gm-ldr-c .duel>i{padding-bottom:26px;font-size:10px}
   .gm-wp{grid-template-columns:minmax(0,1fr) auto;padding:10px 10px 8px;gap:8px}.gm-wp-k{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px}.gm-wp-k>span{font-size:14px;gap:5px}.gm-wp-k>span+span{flex-direction:row-reverse}
-  .gm-wp-plot{height:170px}.gm-wp-x{grid-column:1;letter-spacing:.06em}
+  .gm-wp-plot{height:170px}.gm-wp-x{grid-column:1;letter-spacing:.06em}.gm-min{grid-column:1}
   .gm-cmp{padding:2px 12px 8px}.gm-cmp .row{grid-template-columns:54px minmax(0,1fr) 54px;gap:8px}.gm-cmp .v{font-size:18px}.gm-cmp .lab{font-size:11px;letter-spacing:.06em}
   .gm-box .full,.gm-fives .full{display:none}.gm-box .short,.gm-fives .short{display:inline}
   #game .cb-tab td.nm{min-width:0}.gm-fives td.five{min-width:160px}
@@ -3769,7 +3787,7 @@ const CLUB = (() => {
 // Last night strip, the fixtures ticker, a club's last result, a player's game log and the lineups by-game tab; no tab of its own.
 const GAME = (() => {
   const el = $('#game'), files = {};
-  const st = {tab: 'summary', side: {}};   // side: the club shown on the Shots and Fives tabs, per game (the home club first)
+  const st = {tab: 'summary', side: {}, min: null};   // side: the club shown on the Shots and Fives tabs, per game (the home club first); min: the timeline's minute
   let G = null, cur = null;
   const B = {pid: 0, name: 1, no: 2, st: 3, min: 4, pts: 5, fgm2: 6, fga2: 7, fgm3: 8, fga3: 9, ftm: 10, fta: 11, oreb: 12, dreb: 13, reb: 14, ast: 15, stl: 16, tov: 17, blk: 18, blka: 19, pf: 20, fd: 21, pir: 22, pm: 23, page: 24, photo: 25};
   const TABS = ['summary', 'box', 'shots', 'fives'];
@@ -3811,7 +3829,11 @@ const GAME = (() => {
   // win probability (winprob.py, fitted on last season's play-by-play): the home club's chance every few seconds, home colour
   // above the even line and away colour below it, the quarters marked; the pointer (or a finger) reads off any moment
   const wpPer = sec => sec < 2400 ? [Math.min(3, Math.floor(sec / 600)) + 1, 600 - (sec - 600 * Math.min(3, Math.floor(sec / 600)))] : [5 + Math.floor((sec - 2400) / 300), 300 - (sec - 2400) % 300];
-  const wpWhen = sec => { const [p, c] = wpPer(sec), lbl = p <= 4 ? `${t('Q')}${p}` : G.q.length > 5 ? `${t('OT')}${p - 4}` : t('OT'); return `${lbl} · ${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; };
+  const wpLbl = p => p <= 4 ? `${t('Q')}${p}` : G.q.length > 5 ? `${t('OT')}${p - 4}` : t('OT');
+  const wpWhen = sec => { const [p, c] = wpPer(sec); return `${wpLbl(p)} · ${Math.floor(c / 60)}:${String(c % 60).padStart(2, '0')}`; };
+  // a minute on the timeline: a period's end reads as that period at 0:00, not the next one at its first second
+  const minWhen = m => { const s = 60 * m; return s && (s <= 2400 ? s % 600 === 0 : (s - 2400) % 300 === 0) ? `${wpLbl(wpPer(s - 1)[0])} · 0:00` : wpWhen(s); };
+  const STEP_SVG = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   function wpChart(){
     const W = G.wp; if (!W || !W.v || W.v.length < 2) return '';
     const L = W.len, n = W.v.length - 1, X = i => Math.min(L, i * W.step), pair = clubPair();
@@ -3823,8 +3845,12 @@ const GAME = (() => {
       ${qs.map(q => `<line class="qt" x1="${q}" x2="${q}" y1="0" y2="1000"/>`).join('')}<line class="mid" x1="0" x2="${L}" y1="500" y2="500"/>
       <path class="ar" d="${area}" fill="${pair[0]}" clip-path="url(#${id}h)"/><path class="ar" d="${area}" fill="${pair[1]}" clip-path="url(#${id}a)"/>
       <path class="ln" d="${line}" stroke="${pair[0]}" clip-path="url(#${id}h)"/><path class="ln" d="${line}" stroke="${pair[1]}" clip-path="url(#${id}a)"/></svg>`;
-    return `<h2><span${def('wp')}>${t('Win probability')}</span></h2><div class="gm-wp"><div class="gm-wp-k"><span>${medal(G.home, 16)}<span lang="en">${shortName(G.home)}</span><i style="background:${pair[0]}"></i></span><span>${medal(G.away, 16)}<span lang="en">${shortName(G.away)}</span><i style="background:${pair[1]}"></i></span></div>
-      <div class="gm-wp-plot" id="gm-wp" data-n="${n}">${svg}<i class="gm-wp-cur"></i><i class="gm-wp-dot"></i></div><div class="gm-wp-y"><span>100%</span><span>50%</span><span>100%</span></div>
+    // the timeline (build.py: the score at every minute from the play-by-play), when the game has one
+    const M = L / 60, tl = !!G.sc && G.sc.length === M + 1;
+    const steps = tl ? `<span class="gm-steps"><button type="button" data-min="-1" aria-label="${t('One minute back')}">${STEP_SVG('M15 5 8 12l7 7')}</button><button type="button" data-min="1" aria-label="${t('One minute on')}">${STEP_SVG('m9 5 7 7-7 7')}</button></span>` : '';
+    const slider = tl ? `<input type="range" class="gm-min" id="gm-min" min="0" max="${M}" step="1" value="${M}" aria-label="${t('Game minute')}" aria-valuetext="${t('Final')}">` : '';
+    return `<h2><span${def('wp')}>${t('Win probability')}</span>${steps}</h2><div class="gm-wp"><div class="gm-wp-k"><span>${medal(G.home, 16)}<span lang="en">${shortName(G.home)}</span><i style="background:${pair[0]}"></i></span><span>${medal(G.away, 16)}<span lang="en">${shortName(G.away)}</span><i style="background:${pair[1]}"></i></span></div>
+      <div class="gm-wp-plot" id="gm-wp" data-n="${n}">${svg}<i class="gm-wp-cur"></i><i class="gm-wp-dot"></i><div class="gm-wp-at" hidden></div></div><div class="gm-wp-y"><span>100%</span><span>50%</span><span>100%</span></div>${slider}
       <div class="gm-wp-x">${xl.map(([x, l]) => `<span style="left:${(100 * x / L).toFixed(2)}%">${l}</span>`).join('')}</div></div>`;
   }
   // the Summary tab: each club's best line in four categories, the two clubs' team stats side by side, then the standouts
@@ -3901,12 +3927,38 @@ const GAME = (() => {
     el.innerHTML = hero() + round() + tabs + `<div class="in cb-in"><div class="gm-body">${body}</div></div>`;
     document.title = `${shortName(G.home)} ${G.hs}–${G.as} ${shortName(G.away)} · ${t('R')}${G.round} · Player Lab`;
     if (typeof scrollEnds === 'function') scrollEnds();
+    if (st.min != null) minAt(st.min);
   }
   const setHash = () => { const want = `#game/${G.code}${st.tab === 'summary' ? '' : '/' + st.tab}`; if (location.hash !== want) history.replaceState(null, '', location.pathname + location.search + want); };
   el.addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]'); if (b) { st.tab = b.dataset.tab; render(); setHash(); return; }
     const s = e.target.closest('button[data-side]'); if (s && G) { st.side[G.code] = s.dataset.side; render(); return; }
+    const mb = e.target.closest('button[data-min]'); if (mb && G && G.sc && G.wp) { const go = +mb.dataset.min; minAt((st.min == null ? (go > 0 ? 0 : G.wp.len / 60) : st.min) + go); return; }
   });
+  el.addEventListener('input', e => { if (e.target.id === 'gm-min') minAt(+e.target.value); });
+  // the timeline at minute m: the slider, the plot's cursor and a card with the score, and the scoreboard at that minute
+  function minAt(m){
+    const plot = el.querySelector('#gm-wp'), sl = el.querySelector('#gm-min'); if (!plot || !sl || !G || !G.sc || !G.wp) return;
+    const W = G.wp; st.min = Math.max(0, Math.min(W.len / 60, m));
+    const sec = st.min * 60, [h, a] = G.sc[st.min], v = W.v[Math.min(W.v.length - 1, Math.round(sec / W.step))], x = 100 * sec / W.len, when = minWhen(st.min);
+    sl.value = String(st.min); sl.classList.add('on'); sl.setAttribute('aria-valuetext', `${when}, ${shortName(G.home)} ${h} – ${a} ${shortName(G.away)}`);
+    plot.classList.add('on'); plot.querySelector('.gm-wp-cur').style.left = `${x}%`; const d = plot.querySelector('.gm-wp-dot'); d.style.left = `${x}%`; d.style.top = `${100 - v / 10}%`;
+    const at = plot.querySelector('.gm-wp-at'); at.hidden = false;
+    at.innerHTML = `<small>${when}</small><span lang="en">${shortName(G.home)}</span> ${h} – ${a} <span lang="en">${shortName(G.away)}</span>`;
+    at.style.left = `clamp(0px, calc(${x}% - ${at.offsetWidth / 2}px), calc(100% - ${at.offsetWidth}px))`;
+    boardAt(h, a, when);
+  }
+  // the scoreboard follows the timeline; with no minute chosen it shows the final
+  function boardAt(h, a, when){
+    const hero = el.querySelector('.gm-hero'); if (!hero) return;
+    const eh = hero.querySelector('.gm-tm.h'), ea = hero.querySelector('.gm-tm.a'), fin = hero.querySelector('.gm-final'); if (!eh || !ea || !fin) return;
+    const on = h != null; if (!on) { h = G.hs; a = G.as; }
+    if (!fin.dataset.final) fin.dataset.final = fin.textContent;
+    hero.classList.toggle('at', on);
+    eh.querySelector('em').textContent = h; ea.querySelector('em').textContent = a;
+    eh.classList.toggle('win', h > a); ea.classList.toggle('win', a > h);
+    fin.textContent = on ? when : fin.dataset.final;
+  }
   // a shot under the pointer (or a tap on one) shows who took it, when, and what it was worth to an average shooter
   const shotTip = (e, c) => { const k = sides().indexOf(side()), s = G.shots.filter(x => x[0] === k)[+c.dataset.i]; if (!s) return; const b = names()[s[1]];
     showTip(e, `<b lang="en">${b ? full(b[B.name]) : s[1]}</b><br>${s[4] ? t('Made') : t('Missed')} · ${s[5] === 3 ? '3P' : '2P'} · ${t('minute {m}', {m: s[6]})}${s[7] != null ? ` · xFG ${(100 * s[7]).toFixed(0)}%` : ''}${s[4] && s[8] === 1 ? ' · ' + t('assisted') : ''}`); };
@@ -3915,9 +3967,10 @@ const GAME = (() => {
     const i = Math.max(0, Math.min(n, Math.round((e.clientX - r.left) / r.width * W.len / W.step))), sec = Math.min(W.len, i * W.step), v = W.v[i], m = W.m ? W.m[i] : null;
     const fav = v >= 500 ? G.home : G.away, pc = Math.round((v >= 500 ? v : 1000 - v) / 10), x = 100 * sec / W.len;
     plot.classList.add('on'); plot.querySelector('.gm-wp-cur').style.left = `${x}%`; const d = plot.querySelector('.gm-wp-dot'); d.style.left = `${x}%`; d.style.top = `${100 - v / 10}%`;
+    const at = plot.querySelector('.gm-wp-at'); if (at) at.hidden = true;
     const lead = m == null ? '' : m === 0 ? ` · ${t('Tied')}` : ` · <span lang="en">${shortName(m > 0 ? G.home : G.away)}</span> +${Math.abs(m)}`;
     showTip(e, `<b>${i === n ? t('Final') : wpWhen(sec)}</b><br><span lang="en">${shortName(fav)}</span> ${pc}%${lead}`); return true; };
-  const wpOff = () => { const plot = el.querySelector('#gm-wp'); if (plot) plot.classList.remove('on'); };
+  const wpOff = () => { if (st.min != null && el.querySelector('#gm-min')) return minAt(st.min); const plot = el.querySelector('#gm-wp'); if (plot) plot.classList.remove('on'); };
   el.addEventListener('pointermove', e => { if (!wpTip(e) && el.querySelector('#gm-wp.on')) { wpOff(); hideTip(); } });
   el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !wpTip(e)) wpOff(); });
   el.addEventListener('pointerleave', wpOff);
@@ -3928,7 +3981,7 @@ const GAME = (() => {
     async show(code, tab){
       applyPalette(HOUSE); document.body.classList.add('gm-on'); noTeam(!state.team); el.hidden = false;
       st.tab = TABS.includes(tab) ? tab : 'summary';
-      const fresh = String(code) !== String(cur); cur = String(code);
+      const fresh = String(code) !== String(cur); cur = String(code); if (fresh) st.min = null;
       if (fresh || !G) { el.innerHTML = `<div class="in cb-in"><p class="cb-sub">${t('Loading…')}</p></div>`; document.title = `${t('Game')} · Player Lab`; }
       try { const d = await load(code); if (cur !== String(code)) return; G = d; }
       catch (e) { if (cur !== String(code)) return; G = null; el.innerHTML = `<div class="in cb-in"><h2>${t('Game')}</h2><p class="cb-sub">${t('This game is not available. It may not have been played yet, or the data is still being updated.')}</p><p class="cb-more"><a class="lnk" href="#">${t('Back to the opening page')}</a></p></div>`; return; }
