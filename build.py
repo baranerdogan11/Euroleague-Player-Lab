@@ -851,7 +851,7 @@ def games_json():
     # win probability (winprob.py): the play-by-play of each game, and each club's form from its earlier games this season
     WP = winprob.load()
     wp_events = {}
-    if WP and os.path.exists(ev_path):
+    if os.path.exists(ev_path):
         for r in rows("select game, seq, period, club, playtype, clock_sec, score_home, score_away from events order by game, seq"):
             wp_events.setdefault(r["game"], []).append(r)
     wp_strength = winprob.strengths(played)
@@ -884,6 +884,11 @@ def games_json():
         if q and q[-1] != [g["home_score"], g["away_score"]]:
             print(f"game {code}: play-by-play ends {q[-1]}, final {g['home_score']}-{g['away_score']}; quarter scores left out")
             q = []
+        # the score at every minute for the game page's timeline; left out unless it passes each period's score at the period's end
+        sc = winprob.minute_scores(wp_events[code], len(q)) if q and wp_events.get(code) else None
+        if sc and any(sc[winprob.elapsed(i + 1, 0) // 60] != x for i, x in enumerate(q)):
+            print(f"game {code}: minute scores do not meet the period scores; timeline left out")
+            sc = None
         q = [[x[0] - (q[i - 1][0] if i else 0), x[1] - (q[i - 1][1] if i else 0)] for i, x in enumerate(q)]
         sh = rows("""select s.club, s.player, s.x, s.y, s.made, s.pts, s.minute, x.xfg_ctx, c.assisted from shots s left join shots_xfg x using (game, seq)
                      left join shot_context c using (game, seq) where s.game = ? order by s.minute, s.seq""", code)
@@ -916,7 +921,7 @@ def games_json():
         stars[code] = line(star) if star else None
         fives = {c: next((x for x in BYGAME.get(c, []) if x["code"] == code), None) for c in sides}
         out = {"season": SEASON, "code": code, "round": g["round"], "phase": g["phase"], "date": g["date"], "home": g["home"], "away": g["away"], "hs": g["home_score"], "as": g["away_score"],
-               "q": q, "wp": wp, "box": box, "tot": tot, "shots": shots, "top": tops[code], "poss": game_poss(code),
+               "q": q, "wp": wp, "sc": sc, "box": box, "tot": tot, "shots": shots, "top": tops[code], "poss": game_poss(code),
                "fives": {c: ({k: f[k] for k in ("len", "pts", "opp", "poss", "lineups")} if f else None) for c, f in fives.items()},
                "round_games": by_round[g["round"]]}
         json.dump(out, open(os.path.join(gdir, f"{code}.json"), "w"), separators=(",", ":"), ensure_ascii=False)
