@@ -1,17 +1,17 @@
 {
  "season": "E2026",
- "generated_at": "2026-12-03 19:47 UTC",
+ "generated_at": "2026-12-03 20:13 UTC",
  "pipeline": {
   "last": {
    "date": "2026-12-03",
-   "at": "2026-12-03T19:47:49Z",
+   "at": "2026-12-03T20:13:01Z",
    "ok": true,
-   "games": 141,
-   "shots": 18608,
+   "games": 142,
+   "shots": 18729,
    "players": 349,
    "failures": 0,
    "ci": true,
-   "run_id": "47188520279"
+   "run_id": "47193086555"
   },
   "history": [
    {
@@ -665,14 +665,14 @@
    },
    {
     "date": "2026-12-03",
-    "at": "2026-12-03T19:47:49Z",
+    "at": "2026-12-03T20:13:01Z",
     "ok": true,
-    "games": 141,
-    "shots": 18608,
+    "games": 142,
+    "shots": 18729,
     "players": 349,
     "failures": 0,
     "ci": true,
-    "run_id": "47188520279"
+    "run_id": "47193086555"
    }
   ],
   "tests": 35,
@@ -693,7 +693,7 @@
  },
  "freshness": {
   "scheduled": 380,
-  "played": 141,
+  "played": 142,
   "last_played_date": "2026-12-03",
   "next_game_date": "2026-12-03",
   "last_round": 15,
@@ -772,7 +772,7 @@
    {
     "round": 15,
     "scheduled": 10,
-    "played": 1
+    "played": 2
    },
    {
     "round": 16,
@@ -1035,73 +1035,73 @@
    },
    {
     "round": 15,
-    "shots": 131,
-    "actual": 0.4504,
-    "predicted": 0.4406,
-    "pae_ctx": 6.27,
-    "logloss": 0.6258,
-    "brier": 0.2197,
-    "logloss_constant": 0.6893
+    "shots": 252,
+    "actual": 0.4524,
+    "predicted": 0.4472,
+    "pae_ctx": 6.19,
+    "logloss": 0.6205,
+    "brier": 0.2177,
+    "logloss_constant": 0.6895
    }
   ],
   "live_deciles": [
    {
-    "n": 1864,
+    "n": 1875,
     "predicted": 0.282,
-    "actual": 0.288
+    "actual": 0.289
    },
    {
-    "n": 1862,
+    "n": 1874,
     "predicted": 0.343,
-    "actual": 0.331
+    "actual": 0.33
    },
    {
-    "n": 1866,
+    "n": 1881,
     "predicted": 0.367,
     "actual": 0.372
    },
    {
-    "n": 1859,
+    "n": 1866,
     "predicted": 0.387,
-    "actual": 0.355
+    "actual": 0.358
    },
    {
-    "n": 1857,
+    "n": 1875,
     "predicted": 0.406,
-    "actual": 0.413
+    "actual": 0.412
    },
    {
-    "n": 1857,
+    "n": 1873,
     "predicted": 0.431,
-    "actual": 0.416
+    "actual": 0.414
    },
    {
-    "n": 1861,
-    "predicted": 0.472,
-    "actual": 0.451
+    "n": 1867,
+    "predicted": 0.471,
+    "actual": 0.45
    },
    {
-    "n": 1861,
+    "n": 1874,
     "predicted": 0.552,
     "actual": 0.552
    },
    {
-    "n": 1860,
+    "n": 1871,
     "predicted": 0.651,
     "actual": 0.653
    },
    {
-    "n": 1861,
+    "n": 1873,
     "predicted": 0.862,
-    "actual": 0.876
+    "actual": 0.877
    }
   ],
   "live_summary": {
-   "shots": 18608,
-   "logloss": 0.6253,
+   "shots": 18729,
+   "logloss": 0.6252,
    "brier": 0.2193,
-   "actual": 0.4707,
-   "predicted": 0.4753,
+   "actual": 0.4706,
+   "predicted": 0.4752,
    "logloss_constant": 0.6914,
    "pae_ctx_per100": 0.63
   },
@@ -1543,14 +1543,14 @@
   "constant_baseline": 0.474
  },
  "shooter_coverage": {
-  "shots": 18608,
-  "known_shooter_share": 0.768
+  "shots": 18729,
+  "known_shooter_share": 0.769
  },
  "api": {
   "url": "https://euroleague-xfg.onrender.com",
   "reachable": true,
-  "latency_ms": 130,
-  "cold_start_ms": 68400,
+  "latency_ms": 178,
+  "cold_start_ms": 57385,
   "model_version": "2026-10-16",
   "model_sha256": "595a07c6039c"
  },
