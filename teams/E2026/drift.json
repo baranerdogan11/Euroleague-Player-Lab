@@ -1,8 +1,6 @@
 {
- "checked": "2026-12-04 19:27 UTC",
- "against": "2026-12-04 03:29 UTC",
+ "checked": "2026-12-04 19:57 UTC",
+ "against": "2026-12-04 19:27 UTC",
  "failures": [],
- "warnings": [
-  "JONES, CARLIK (PAR): ast corrected 86 -> 87 (0 new game(s))"
- ]
+ "warnings": []
 }
