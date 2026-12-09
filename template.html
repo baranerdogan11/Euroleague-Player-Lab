@@ -1337,6 +1337,10 @@ html[data-look="club"] .cb-tiles .note a{color:inherit;text-decoration:underline
 html[data-look="club"] .cb-tiles .note a:hover{color:var(--ink)}
 .cl-two{margin-top:14px}
 @media (max-width:760px){html[data-look="club"] #st-view button{padding:12px 10px;font-size:15px}html[data-look="club"] .st-rt th:nth-child(3),html[data-look="club"] .st-rt td:nth-child(3){display:none}html[data-look="club"] .st-rt th:nth-child(n+4),html[data-look="club"] .st-rt td:nth-child(n+4){display:table-cell;padding:0 3px;font-size:13.5px;letter-spacing:0}html[data-look="club"] #st-rt .st-rt th{font-size:11px;letter-spacing:.03em;padding:0 4px 8px}html[data-look="club"] #st-rt .st-rt td.club{white-space:normal;line-height:1.2;font-size:13.5px}html[data-look="club"] .st-rt th:first-child,html[data-look="club"] .st-rt td:first-child{width:24px;min-width:24px;padding:0 2px 0 8px;font-size:14px}html[data-look="club"] .st-rt th:nth-child(2),html[data-look="club"] .st-rt td.club{left:24px;min-width:0;max-width:none;padding-right:4px;box-shadow:none}html[data-look="club"] .st-rt td.club .medal{display:none}html[data-look="club"] .st-rt{width:100%}}
+.st-fc .odds{min-width:76px}.st-fc .odds b{display:block;font-weight:inherit}
+.st-fc .fcbar{display:block;height:5px;margin-top:3px;background:var(--line)}.st-fc .fcbar i{display:block;height:100%;background:var(--gc)}
+.st-fc td.dim{color:var(--muted)}
+@media (max-width:760px){html[data-look="club"] .st-fc th.mv,html[data-look="club"] .st-fc td.mv{display:none}.st-fc .odds{min-width:44px}}
 @media (max-width:760px){html[data-look="club"] #ld-group button{padding:12px 10px;font-size:15px}html[data-look="club"] #ld-mode{width:100%;display:flex}html[data-look="club"] #ld-mode button{flex:1}}
 /* ---- end Club Edition · Leaders page ---- */
 @media (min-width:761px) and (max-width:900px){html[data-look="club"] .top .st-lnk{padding:0 10px}html[data-look="club"] .top .st-lnk span{font-size:14.5px}html[data-look="club"] .top .search{flex:0 1 150px;min-width:104px}html[data-look="club"] .top :is(.lang,.theme) button{width:40px}html[data-look="club"] .top .id{padding:0 14px 0 12px}}
@@ -1997,7 +2001,8 @@ html[data-look] .def a{display:inline-block;margin-top:8px;padding:2px 0;font:60
     <div class="in">
       <p class="sub" id="st-sub"></p>
       <div class="st-tiles" id="st-tiles" hidden></div>
-      <div class="seg" id="st-view" role="tablist"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="ratings" aria-pressed="false">Ratings</button></div>
+      <div class="seg" id="st-view" role="tablist"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="ratings" aria-pressed="false">Ratings</button><button type="button" data-v="forecast" aria-pressed="false">Forecast</button></div>
+      <div id="st-fc" hidden><div class="scroll"><table class="st-tab st-rt st-fc"><thead id="st-fc-head"></thead><tbody id="st-fc-body"></tbody></table></div></div>
       <div id="st-rt" hidden><div class="scroll"><table class="st-tab st-rt"><thead id="st-rt-head"></thead><tbody id="st-rt-body"></tbody></table></div></div>
       <div id="st-table"><p class="scroll-hint">Scroll for more columns</p>
       <div class="scroll"><table class="st-tab"><thead><tr><th scope="col" data-def="order" tabindex="0">#</th><th scope="col">Club</th><th scope="col" data-def="w" tabindex="0">W</th><th scope="col" data-def="l" tabindex="0">L</th><th scope="col" data-def="diff" tabindex="0">+/-</th><th scope="col" data-def="last5" tabindex="0">Last 5</th><th scope="col" data-def="pf" tabindex="0">PF</th><th scope="col" data-def="pa" tabindex="0">PA</th><th scope="col" data-def="home" tabindex="0">Home</th><th scope="col" data-def="away" tabindex="0">Away</th><th scope="col" data-def="streak" tabindex="0">Streak</th></tr></thead><tbody id="st-body"></tbody></table></div></div>
@@ -3067,23 +3072,29 @@ const GLOSS = /** @type {[string, string[][]][]} */ ([
     ['home', 'Home', 'Home record', 'Wins and losses at home.', ''],
     ['away', 'Away', 'Away record', 'Wins and losses on the road.', ''],
     ['streak', 'Streak', 'Streak', 'The current run of wins (W) or losses (L).', ''],
+    ['elo', 'Elo', 'Elo rating', 'A club strength rating from scores alone: each game moves points from the loser to the winner, more for an upset or a wide margin, and the home club counts 100 points stronger. A season starts from three quarters of last season’s rating; 1500 is average.', 'change = 10 × ln(margin + 1) × 2.2 ÷ (winner’s Elo lead × 0.001 + 2.2) × (1 − winner’s chance)'],
+    ['elomove', '±', 'Elo change', 'How far the club’s Elo rating moved over the latest round.', ''],
+    ['powrank', '', 'Power ranking', 'Clubs ordered by Elo rating, strongest first.', ''],
+    ['proj', 'Proj.', 'Projected record', 'The club’s average final regular season record over 10,000 simulated seasons.', ''],
+    ['top6', 'Top 6', 'Top 6 chance', 'Share of 10,000 simulated seasons in which the club finishes in the top six, straight to the playoffs. Each remaining game is decided by the two clubs’ Elo ratings; ties on wins go to the record between the tied clubs.', ''],
+    ['top10', 'Top 10', 'Top 10 chance', 'Share of 10,000 simulated seasons in which the club finishes in the top ten, the playoffs or the play-in.', ''],
   ]],
   ['Games', [
     ['wp', '', 'Win probability', 'The home club’s chance of winning at each moment, from a model fitted on last season’s play-by-play that weighs the margin, the time left, the home court, both clubs’ average margins so far this season and who has the ball.', ''],
   ]],
   ['Clutch', [
-    ['clutch', '', 'Clutch time', 'The last five minutes of the fourth quarter or of an overtime with the margin at five points or less, from the play-by-play clock and score. A play counts when the game is in clutch time just before it, so the basket that takes a lead from 5 to 7 is a clutch basket.', 'Q4 or OT, 5:00 or less left, margin ≤ 5'],
-    ['clg', 'G', 'Clutch games', 'Games in which the player was on the court in clutch time.', ''],
-    ['clmin', 'CL MIN', 'Clutch minutes', 'Minutes on the court in clutch time, rebuilt from the substitution log.', ''],
+    ['clutch', '', 'Clutch time', 'Last five minutes of the fourth quarter or an overtime, margin five or less. A play counts if the game was in clutch time just before it.', 'Q4/OT, ≤ 5:00 left, margin ≤ 5'],
+    ['clg', 'G', 'Clutch games', 'Games with clutch minutes.', ''],
+    ['clmin', 'CL MIN', 'Clutch minutes', 'Minutes on court in clutch time.', ''],
     ['clpts', 'CL PTS', 'Clutch points', 'Points scored in clutch time.', ''],
-    ['clfg', 'CL FGM-A', 'Clutch field goals', 'Twos and threes made and attempted in clutch time.', ''],
-    ['clfgp', 'CL FG%', 'Clutch field goal percentage', 'Share of clutch field goals made; the board and column rank players with at least 10 clutch attempts.', 'clutch FGM ÷ clutch FGA'],
+    ['clfg', 'CL FGM-A', 'Clutch field goals', 'Field goals made and attempted in clutch time.', ''],
+    ['clfgp', 'CL FG%', 'Clutch field goal percentage', 'Share of clutch field goals made; ranked from 10 attempts.', ''],
     ['clft', 'CL FTM-A', 'Clutch free throws', 'Free throws made and attempted in clutch time.', ''],
-    ['clpm', 'CL +/-', 'Clutch plus-minus', 'The club’s points less the opponent’s in clutch time while the player was on the court.', ''],
-    ['clrec', '', 'Clutch record', 'Wins and losses in the games that reached clutch time.', ''],
-    ['clnet', '', 'Clutch net rating', 'The club’s margin per 100 possessions in clutch time, the possessions the average of the two clubs’ counts as for the season ratings; a few minutes a game, so read it with the score.', '100 × (clutch PTS − opponent clutch PTS) ÷ clutch possessions'],
-    ['clscore', '', 'Clutch score', 'Points scored and allowed in clutch time over the season.', ''],
-    ['closers', '', 'Closing fives', 'The five-man units that played the most clutch minutes for the club, with their plus-minus in that time.', ''],
+    ['clpm', 'CL +/-', 'Clutch plus-minus', 'Club points minus opponent points in clutch time with the player on court.', ''],
+    ['clrec', '', 'Clutch record', 'Wins and losses in games that reached clutch time.', ''],
+    ['clnet', '', 'Clutch net rating', 'Margin per 100 possessions in clutch time, possessions averaged over both clubs.', ''],
+    ['clscore', '', 'Clutch score', 'Points scored and allowed in clutch time.', ''],
+    ['closers', '', 'Closing fives', 'The fives with the most clutch minutes, and their plus-minus.', ''],
   ]],
   ['Leaders', [
     ['qual', '', 'Qualified', 'Per-game and per-40 rankings count a player once he has played 70% of his club’s games at 10 minutes a game; in Totals everyone ranks.', 'GP ≥ 0.7 × club games (rounded up) and MIN ÷ GP ≥ 10'],
@@ -3370,6 +3381,18 @@ const STAND = (() => {
     box.hidden = false;
   }
   let view = 'table', sortKey = 'net';
+  const VIEWS = ['table', 'ratings', 'forecast'];
+  // the Forecast view from META.forecast (forecast.py): clubs by Elo, each with its odds of the top six and the top ten
+  const odds = v => v == null ? '–' : v >= 99.5 ? '>99%' : v < 0.5 ? '<1%' : `${Math.round(v)}%`;
+  function forecastTable(){
+    const F = META.forecast; if (!F) { $('#st-fc-head').innerHTML = ''; $('#st-fc-body').innerHTML = ''; return; }
+    const rec = Object.fromEntries((META.standings || []).map(r => [r.code, r]));
+    const cs = Object.keys(F.elo).sort((a, b) => F.elo[b][0] - F.elo[a][0] || (a < b ? -1 : 1));
+    $('#st-fc-head').innerHTML = `<tr><th scope="col"${def('powrank')}>#</th><th scope="col">${t('Club')}</th><th scope="col"${def('w l')}>${t('W')}–${t('L')}</th><th scope="col"${def('elo')}>Elo</th><th scope="col" class="mv"${def('elomove')}>±</th><th scope="col"${def('proj')}>${t('Proj.')}</th><th scope="col" class="odds"${def('top6')}>${t('Top 6')}</th><th scope="col" class="odds"${def('top10')}>${t('Top 10')}</th></tr>`;
+    $('#st-fc-body').innerHTML = cs.map((code, i) => { const c = CLUBS[code] || {}, me = state.team === code, [e, e0] = F.elo[code], o = F.odds[code] || [], r = rec[code] || {w: 0, l: 0}, mv = e - e0, pw = Math.round(o[2]);
+      const bar = v => `<span class="fcbar"><i style="width:${Math.max(0, Math.min(100, v || 0))}%"></i></span>`;
+      return `<tr class="${me ? 'me' : ''}${i === 5 || i === 9 ? ' cut' : ''}" data-club="${code}" style="--cb:${c.base || '#8a919f'};--ca:${c.accent || '#f26f21'}"><td>${i + 1}</td><td class="club"><a href="#${code}"><span class="medal"><img src="${c.logo || ''}" alt="" width="24" height="24" loading="lazy"></span><span class="full" lang="en">${c.name || code}</span><span class="short" lang="en">${c.short || code}</span></a></td><td class="dim">${r.w}–${r.l}</td><td class="k" data-k="elo">${e}</td><td class="mv ${mv > 0 ? 'up' : mv < 0 ? 'down' : 'dim'}">${mv > 0 ? '+' : ''}${mv || '–'}</td><td data-k="proj">${pw}–${o[3] - pw}</td><td class="odds" data-k="top6"><b>${odds(o[0])}</b>${bar(o[0])}</td><td class="odds" data-k="top10"><b>${odds(o[1])}</b>${bar(o[1])}</td></tr>`; }).join('');
+  }
   const RT_LAB = {ortg: 'ORtg', drtg: 'DRtg', net: 'Net', pace: 'Pace'}, RT_DEF = {ortg: 'ortg poss rank', drtg: 'drtg poss rank', net: 'net rank', pace: 'pace poss rank'};
   function ratingsTable(){
     const cs = TEAMRT.codes(), key = sortKey;
@@ -3379,16 +3402,18 @@ const STAND = (() => {
       return `<tr class="${me ? 'me' : ''}" data-club="${code}" style="--cb:${c.base || '#8a919f'};--ca:${c.accent || '#f26f21'}"><td>${TEAMRT.rank(code, key)}</td><td class="club"><a href="#${code}"><span class="medal"><img src="${c.logo || ''}" alt="" width="24" height="24" loading="lazy"></span><span class="full" lang="en">${c.name || code}</span><span class="short" lang="en">${c.short || code}</span></a></td><td>${META.ratings[code].g}</td>${TEAMRT.KEYS.map(k => `<td data-k="${k}" class="${k === key ? 'on' : ''}${k === 'net' ? (TEAMRT.val(code, k) > 0 ? ' up' : TEAMRT.val(code, k) < 0 ? ' down' : '') : ''}">${TEAMRT.fmt(code, k)}</td>`).join('')}</tr>`; }).join('');
   }
   function setView(v, key, push){
-    view = v === 'ratings' ? 'ratings' : 'table'; if (TEAMRT.KEYS.includes(key)) sortKey = key;
-    if (push) { const h = view === 'ratings' ? TEAMRT.link(sortKey) : '#standings'; if (location.hash !== h) history.replaceState(null, '', h); }
+    view = VIEWS.includes(v) ? v : 'table'; if (TEAMRT.KEYS.includes(key)) sortKey = key;
+    if (push) { const h = view === 'ratings' ? TEAMRT.link(sortKey) : view === 'forecast' ? '#standings/forecast' : '#standings'; if (location.hash !== h) history.replaceState(null, '', h); }
     render();
   }
   $('#st-view').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setView(b.dataset.v, null, true); });
   $('#st-rt').addEventListener('click', e => { const b = e.target.closest('button[data-sort]'); if (b) setView('ratings', b.dataset.sort, true); });
   function render(){
     for (const b of $('#st-view').children) b.setAttribute('aria-pressed', b.dataset.v === view);
-    $('#st-table').hidden = view !== 'table'; $('#st-rt').hidden = view !== 'ratings';
+    $('#st-view [data-v="forecast"]').hidden = !META.forecast;
+    $('#st-table').hidden = view !== 'table'; $('#st-rt').hidden = view !== 'ratings'; $('#st-fc').hidden = view !== 'forecast';
     if (view === 'ratings') { ratingsTable(); requestAnimationFrame(scrollEnds); }
+    if (view === 'forecast') { forecastTable(); requestAnimationFrame(scrollEnds); }
     const S = META.standings || [], played = S.reduce((a, r) => a + r.gp, 0) / 2, rounds = META.leaders && META.leaders.rounds;
     $('#st-sub').textContent = `${t('Euroleague {label} regular season', {label: META.label})} · ${plural(played, '{n} game played', '{n} games played')}${rounds ? ` · ${t('through R{n}', {n: rounds})}` : ''}`;
     tiles(S, rounds);
@@ -3401,7 +3426,7 @@ const STAND = (() => {
   }
   return {
     render,
-    show(v, key){ applyPalette(HOUSE); document.body.classList.add('st-on'); noTeam(!state.team); el.hidden = false; view = v === 'ratings' ? 'ratings' : 'table'; if (TEAMRT.KEYS.includes(key)) sortKey = key; render(); document.title = `${t('Standings')} · Player Lab`; },   // straight from the cover there is no club yet, so the two empty pickers stay out of the bar
+    show(v, key){ applyPalette(HOUSE); document.body.classList.add('st-on'); noTeam(!state.team); el.hidden = false; view = VIEWS.includes(v) ? v : 'table'; if (TEAMRT.KEYS.includes(key)) sortKey = key; render(); document.title = `${t('Standings')} · Player Lab`; },   // straight from the cover there is no club yet, so the two empty pickers stay out of the bar
     hide(){ document.body.classList.remove('st-on'); el.hidden = true; }
   };
 })();
