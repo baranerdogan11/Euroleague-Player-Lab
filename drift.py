@@ -9,8 +9,8 @@ so it may move with anyone's new game; with no new game anywhere it should not m
 
 check(old, new) -> (failures, warnings), lists of sentences; build.py writes them to drift.json and stops on a failure.
 """
-CAP = {"pts": 60, "reb": 30, "ast": 25, "min": 48, "fga2": 40, "fga3": 30, "fta": 30, "pax": 20}   # the most one game can add to a season total
-SIGNED = {"pax"}                                                                                       # totals that can go down with a new game
+CAP = {"pts": 60, "reb": 30, "ast": 25, "min": 48, "fga2": 40, "fga3": 30, "fta": 30, "pax": 20, "wpa": 2}   # the most one game can add to a season total
+SIGNED = {"pax", "wpa"}                                                                                     # totals that can go down with a new game
 
 
 def check(old, new):
