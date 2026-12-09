@@ -56,29 +56,95 @@ def states(evs, home, away):
     opp = {home: away, away: home}
     side = {home: 1, away: -1}
     out = []
-    when = lambda e: (e["period"], -(e["clock_sec"] if e["clock_sec"] is not None else 601 if e["playtype"] == "BP" else -1), e["seq"])
     for e in sorted(evs, key=when):
-        pt, c, per, cs = e["playtype"], e["club"], e["period"], e["clock_sec"]
+        per, cs = e["period"], e["clock_sec"]
         # the feed prints the running score on scoring plays only, and a club still on 0 as null; scores never go down
         h, a = max(h, e["score_home"] or 0), max(a, e["score_away"] or 0)
-        if pt in ("BP", "EP"):
-            ball = 0
-        elif c in side:
-            if pt in ("2FGM", "3FGM", "FTM", "TO"):
-                ball = side[opp[c]]
-            elif pt in ("D", "O", "ST", "JB"):
-                ball = side[c]
+        ball = next_ball(e, ball, side, opp)
         if cs is None:
             continue
         out.append((elapsed(per, cs), per, cs, h - a, ball))
     return out
 
 
+def when(e):
+    """Game-clock order of the play-by-play: period, then clock running down, then sequence (a period's start first, an
+    event the feed left without a clock last)."""
+    return (e["period"], -(e["clock_sec"] if e["clock_sec"] is not None else 601 if e["playtype"] == "BP" else -1), e["seq"])
+
+
+def next_ball(e, ball, side, opp):
+    """Who has the ball after an event: +1 home, -1 away, 0 loose or between periods."""
+    pt, c = e["playtype"], e["club"]
+    if pt in ("BP", "EP"):
+        return 0
+    if c in side:
+        if pt in ("2FGM", "3FGM", "FTM", "TO"):
+            return side[opp[c]]
+        if pt in ("D", "O", "ST", "JB"):
+            return side[c]
+    return ball
+
+
+MISS = ("2FGA", "3FGA", "FTA")
+MAKE = ("2FGM", "3FGM", "FTM")
+
+
+def wins_added(coef, evs, game):
+    """{player: wins added in this game}: the jump in his club's win chance at each play he finished, at the clock of
+    the play (the slow drift of the curve between plays is credited to nobody). A make or a turnover is all the
+    player's; a defensive rebound splits its jump half to the rebounder, half (negative) to the shooter who missed; a
+    steal takes half of the turnover's jump from the player who lost the ball. A team rebound or turnover with no
+    player named leaves the whole jump with the shooter, or with nobody.
+    evs: as for states() plus player; game: dict with home, away and strength."""
+    home, away, s = game["home"], game["away"], game["strength"]
+    side, opp = {home: 1, away: -1}, {home: away, away: home}
+    out, h, a, ball, miss, lost = {}, 0, 0, 0, None, None
+
+    def give(p, v):
+        if p:
+            out[p] = out.get(p, 0.0) + v
+    for e in sorted(evs, key=when):
+        nh, na = max(h, e["score_home"] or 0), max(a, e["score_away"] or 0)
+        nb = next_ball(e, ball, side, opp)
+        c, p, pt = e["club"], e["player"], e["playtype"]
+        if e["clock_sec"] is not None and c in side:
+            f = left(e["period"], e["clock_sec"])
+            j = (prob(coef, nh - na, f, s, nb) - prob(coef, h - a, f, s, ball)) * side[c]   # in the acting club's favour
+            if pt in MAKE:
+                give(p, j)
+                miss = None
+            elif pt in MISS:
+                miss = (p, c)
+            elif pt == "D" and miss and miss[1] != c:
+                give(p, j / 2)
+                give(miss[0], -j / 2 if p else -j)
+                miss = None
+            elif pt == "O":
+                miss = None
+            elif pt == "TO":
+                give(p, j)
+                lost = (p, c, j) if p else None
+            elif pt == "ST" and lost and lost[1] != c:
+                give(lost[0], -lost[2] / 2)
+                give(p, -lost[2] / 2)
+                lost = None
+        if pt in ("BP", "EP"):
+            miss = lost = None
+        h, a, ball = nh, na, nb
+    return out
+
+
+def excitement(v):
+    """How far the win probability curve travelled over a game (v in per mille): the sum of its moves, in whole games, so
+    a one-sided game reads under 1 and a seesaw passes 5."""
+    return sum(abs(b - a) for a, b in zip(v, v[1:])) / 1000
+
+
 def minute_scores(evs, periods):
     """The running score [home, away] at every whole minute of game time, tip-off (0-0) to the last buzzer: the score after
     the last event at or before that minute, so a period's last minute holds free throws taken after its buzzer.
     evs: as for states(); periods: the number of periods played (4, or more with overtime)."""
-    when = lambda e: (e["period"], -(e["clock_sec"] if e["clock_sec"] is not None else 601 if e["playtype"] == "BP" else -1), e["seq"])
     h = a = 0
     timed = []
     for e in sorted(evs, key=when):
@@ -149,14 +215,36 @@ def load():
     return json.load(open(MODEL)) if os.path.exists(MODEL) else None
 
 
-def _season(con, season):
-    w = os.path.join(ROOT, "warehouse", season)
+def _load(con, w):
+    """Played games, each game's pregame strength and each game's events, from one season's warehouse folder."""
     games = [dict(zip(("game", "date_utc", "home", "away", "home_score", "away_score"), r)) for r in con.execute(
         f"select game, date_utc, home, away, home_score, away_score from read_parquet('{w}/games.parquet') where played").fetchall()]
-    st = strengths(games)
     evs = {}
-    for r in con.execute(f"select game, seq, period, club, playtype, clock_sec, score_home, score_away from read_parquet('{w}/events.parquet')").fetchall():
-        evs.setdefault(r[0], []).append(dict(zip(("game", "seq", "period", "club", "playtype", "clock_sec", "score_home", "score_away"), r)))
+    cols = ("game", "seq", "period", "club", "player", "playtype", "clock_sec", "score_home", "score_away")
+    for r in con.execute(f"select {', '.join(cols)} from read_parquet('{w}/events.parquet')").fetchall():
+        evs.setdefault(r[0], []).append(dict(zip(cols, r)))
+    return games, strengths(games), evs
+
+
+def season_wins(con, w, coef):
+    """{player: season wins added} over every played game whose play-by-play ends on the final score (the games that
+    draw a win probability chart), and {player: {game: wins added}} for the player page's single-game view."""
+    if not os.path.exists(os.path.join(w, "events.parquet")):
+        return {}, {}
+    games, st, evs = _load(con, w)
+    tot, by_game = {}, {}
+    for g in games:
+        S = states(evs.get(g["game"], []), g["home"], g["away"])
+        if not S or S[-1][3] != g["home_score"] - g["away_score"]:
+            continue
+        for p, v in wins_added(coef, evs[g["game"]], dict(g, strength=st[g["game"]])).items():
+            tot[p] = tot.get(p, 0.0) + v
+            by_game.setdefault(p, {})[g["game"]] = v
+    return tot, by_game
+
+
+def _season(con, season):
+    games, st, evs = _load(con, os.path.join(ROOT, "warehouse", season))
     X, y, w_, gid = [], [], [], []
     for g in games:
         S = states(evs.get(g["game"], []), g["home"], g["away"])

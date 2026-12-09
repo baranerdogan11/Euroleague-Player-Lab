@@ -1,17 +1,17 @@
 {
  "season": "E2026",
- "generated_at": "2026-12-09 08:57 UTC",
+ "generated_at": "2026-12-09 15:24 UTC",
  "pipeline": {
   "last": {
    "date": "2026-12-09",
-   "at": "2026-12-09T08:57:33Z",
+   "at": "2026-12-09T15:24:33Z",
    "ok": true,
    "games": 150,
    "shots": 19763,
    "players": 349,
    "failures": 0,
-   "ci": true,
-   "run_id": "48265430762"
+   "ci": false,
+   "run_id": null
   },
   "history": [
    {
@@ -665,14 +665,14 @@
    },
    {
     "date": "2026-12-09",
-    "at": "2026-12-09T08:57:33Z",
+    "at": "2026-12-09T15:24:33Z",
     "ok": true,
     "games": 150,
     "shots": 19763,
     "players": 349,
     "failures": 0,
-    "ci": true,
-    "run_id": "48265430762"
+    "ci": false,
+    "run_id": null
    }
   ],
   "tests": 35,
@@ -1547,12 +1547,9 @@
   "known_shooter_share": 0.769
  },
  "api": {
-  "url": "https://euroleague-xfg.onrender.com",
-  "reachable": true,
-  "latency_ms": 169,
-  "cold_start_ms": 47176,
-  "model_version": "2026-10-16",
-  "model_sha256": "595a07c6039c"
+  "url": "http://127.0.0.1:9",
+  "reachable": false,
+  "error": "URLError"
  },
  "model": {
   "version": "2026-10-16",
