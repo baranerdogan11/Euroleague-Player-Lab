@@ -20,7 +20,11 @@ for t in ["events", "shot_context"]:      # play-by-play layer, present once eve
 p = os.path.join(W, "assists.parquet")
 con.execute(f"create view assists as select * from read_parquet('{p}')" if os.path.exists(p) else "create view assists as select null::int game, null::int seq, null::varchar club, null::varchar passer, null::varchar scorer, null::int shot_seq, null::int pts where false")
 p = os.path.join(W, "stints.parquet")      # lineup layer (lineups.py)
-con.execute(f"create view stints as select * from read_parquet('{p}')" if os.path.exists(p) else "create view stints as select null::int game, null::varchar club, null::int stint, null::varchar[] players, null::int sec, null::int pts, null::int opp_pts where false")
+con.execute(f"create view stints as select * from read_parquet('{p}')" if os.path.exists(p) else "create view stints as select null::int game, null::varchar club, null::int stint, null::varchar[] players, null::int sec, null::int pts, null::int opp_pts, null::int t0, null::int margin0 where false")
+p = os.path.join(W, "clutch_stints.parquet")      # clutch time (lineups.py): the part of each stint played in it, and each player's line
+con.execute(f"create view clutch_stints as select * from read_parquet('{p}')" if os.path.exists(p) else "create view clutch_stints as select null::int game, null::varchar club, null::int stint, null::varchar[] players, null::int sec, null::int pts, null::int opp_pts where false")
+p = os.path.join(W, "clutch_players.parquet")
+con.execute(f"create view clutch_players as select * from read_parquet('{p}')" if os.path.exists(p) else "create view clutch_players as select null::int game, null::varchar player, null::varchar club, null::int sec, null::int pm, " + ", ".join(f"null::int {k}" for k in ("pts", "fgm2", "fga2", "fgm3", "fga3", "ftm", "fta", "ast", "tov")) + " where false")
 p = os.path.join(W, "oncourt.parquet")
 con.execute(f"create view oncourt as select * from read_parquet('{p}')" if os.path.exists(p) else "create view oncourt as select null::int game, null::varchar player, null::varchar club, null::int sec, null::double box_min where false")
 
@@ -90,6 +94,21 @@ TESTS = [
         select count(*) from (select s.game, s.club, sum(s.pts) p from stints s group by 1, 2) x join games g using (game)
         where x.p != case when x.club = g.home then g.home_score else g.away_score end"""),
     ("stints: both clubs cover the whole game (40 minutes plus overtimes, within 5 seconds)", "select count(*) from (select game, club, sum(sec) s from stints group by 1, 2) x where s < 2395 or least((s - 2400) % 300, 300 - (s - 2400) % 300) > 5"),
+    ("stints: each stint starts where the previous one ended (t0) at the score the previous ones left (margin0)", """
+        select count(*) from (select t0, margin0, coalesce(sum(sec) over w, 0) t, coalesce(sum(pts - opp_pts) over w, 0) m from stints
+                              window w as (partition by game, club order by stint rows between unbounded preceding and 1 preceding)) where t0 != t or margin0 != m"""),
+    ("clutch: clutch time lies inside its stint and inside the last five minutes of the fourth quarter or an overtime", """
+        select count(*) from clutch_stints c join stints s using (game, club, stint) where c.sec > s.sec or s.t0 + s.sec <= 2100 or c.players != s.players"""),
+    ("clutch: every clutch stint is a stint", "select count(*) from clutch_stints c left join stints s using (game, club, stint) where s.game is null"),
+    ("clutch: players' clutch points add up to the club's, per game", """
+        select count(*) from (select game, club, sum(pts) p from clutch_stints group by all) c full join (select game, club, sum(pts) p from clutch_players group by all) p using (game, club)
+        where c.p is distinct from p.p and coalesce(c.p, 0) + coalesce(p.p, 0) > 0"""),
+    ("clutch: players' clutch seconds and plus-minus add up to five times the club's, per game", """
+        select count(*) from (select game, club, 5 * sum(sec) s, 5 * sum(pts - opp_pts) m from clutch_stints group by all) c
+        join (select game, club, sum(sec) s, sum(pm) m from clutch_players group by all) p using (game, club) where c.s != p.s or c.m != p.m"""),
+    ("clutch: a player's clutch line never exceeds his box score", """
+        select count(*) from clutch_players c join box b using (game, player)
+        where c.pts > b.pts or c.fgm2 > b.fgm2 or c.fga2 > b.fga2 or c.fgm3 > b.fgm3 or c.fga3 > b.fga3 or c.ftm > b.ftm or c.fta > b.fta or c.ast > b.ast or c.tov > b.tov"""),
     ("oncourt: reconstructed minutes agree with the box score within three minutes", "select count(*) from oncourt where abs(sec / 60.0 - box_min) > 3.0"),
     (f"lineups: at most {MAX_SKIPPED} games left out for broken play-by-play", f"select greatest(count(*) - {MAX_SKIPPED}, 0) from lineups_skipped"),
 ]
@@ -105,7 +124,7 @@ WARNINGS = [
     ("shots: shot value consistent with distance (3s from 6.4 m out, 2s inside 7 m)", "select count(*) from shots where (pts = 3 and sqrt(x*x + y*y) < 640) or (pts = 2 and sqrt(x*x + y*y) > 700)"),
 ]
 if "--no-lineups" in sys.argv:   # older substitution logs do not always reconstruct five on the floor; nothing built from them is kept
-    TESTS = [t for t in TESTS if not t[0].startswith(("stints:", "oncourt:", "lineups:"))]
+    TESTS = [t for t in TESTS if not t[0].startswith(("stints:", "oncourt:", "lineups:", "clutch:"))]
     WARNINGS = [t for t in WARNINGS if not t[0].startswith(("stints:", "oncourt:", "lineups:"))]
 warned = []   # each warning that fired, by name with its row count, so status.json says what to look at, not only how many
 for name, q in WARNINGS:

@@ -387,7 +387,7 @@ html[data-look="club"] .cmp-open{border-radius:0;font-family:var(--cond);font-we
 @media (max-width:760px){.role{grid-template-columns:repeat(2,1fr)}.role div:nth-child(3n){border-right:1px solid var(--line)}.role div:nth-child(2n){border-right:0}.role div:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.role div:nth-last-child(-n+2){border-bottom:0}}
 /* panels */
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
-#zones th,#timing th{letter-spacing:.08em;padding:8px 6px}#zones td,#timing td{padding:8px 6px}
+#zones th,#timing th,#cltab th{letter-spacing:.08em;padding:8px 6px}#zones td,#timing td,#cltab td{padding:8px 6px}
 .panel{position:relative;min-width:0}
 .panel h2,.panel summary{margin:0;font-family:var(--cond);text-transform:uppercase;display:flex;align-items:center;gap:12px}
 .panel h2::before,.panel summary::before{content:"";flex:none}
@@ -1335,6 +1335,7 @@ html[data-look="club"] .st-rt tbody tr:nth-child(even) td.on,html[data-look="clu
 html[data-look="club"] .st-rt tr.me td.on{background:color-mix(in srgb,var(--gc) 16%,var(--panel))}
 html[data-look="club"] .cb-tiles .note a{color:inherit;text-decoration:underline;text-decoration-color:var(--gc);text-underline-offset:3px;text-decoration-thickness:2px}
 html[data-look="club"] .cb-tiles .note a:hover{color:var(--ink)}
+.cl-two{margin-top:14px}
 @media (max-width:760px){html[data-look="club"] #st-view button{padding:12px 10px;font-size:15px}html[data-look="club"] .st-rt th:nth-child(3),html[data-look="club"] .st-rt td:nth-child(3){display:none}html[data-look="club"] .st-rt th:nth-child(n+4),html[data-look="club"] .st-rt td:nth-child(n+4){display:table-cell;padding:0 3px;font-size:13.5px;letter-spacing:0}html[data-look="club"] #st-rt .st-rt th{font-size:11px;letter-spacing:.03em;padding:0 4px 8px}html[data-look="club"] #st-rt .st-rt td.club{white-space:normal;line-height:1.2;font-size:13.5px}html[data-look="club"] .st-rt th:first-child,html[data-look="club"] .st-rt td:first-child{width:24px;min-width:24px;padding:0 2px 0 8px;font-size:14px}html[data-look="club"] .st-rt th:nth-child(2),html[data-look="club"] .st-rt td.club{left:24px;min-width:0;max-width:none;padding-right:4px;box-shadow:none}html[data-look="club"] .st-rt td.club .medal{display:none}html[data-look="club"] .st-rt{width:100%}}
 @media (max-width:760px){html[data-look="club"] #ld-group button{padding:12px 10px;font-size:15px}html[data-look="club"] #ld-mode{width:100%;display:flex}html[data-look="club"] #ld-mode button{flex:1}}
 /* ---- end Club Edition · Leaders page ---- */
@@ -1958,6 +1959,8 @@ html[data-look] .def a{display:inline-block;margin-top:8px;padding:2px 0;font:60
           <div class="diet" id="diet" hidden></div>
           <div class="tbl-cap" id="ap-cap" data-def="partners" tabindex="0" hidden></div>
           <div class="ap" id="ap" hidden></div>
+          <div class="tbl-cap" id="cl-cap" data-def="clutch" tabindex="0" hidden>Clutch</div>
+          <div class="scroll" id="cl-wrap" hidden><table id="cltab"><thead><tr><th data-def="clg" tabindex="0">G</th><th data-def="clmin" tabindex="0">Min</th><th data-def="clpts" tabindex="0">Pts</th><th data-def="clfg clfgp" tabindex="0">FG</th><th data-def="clft" tabindex="0">FT</th><th data-def="clpm" tabindex="0">+/-</th></tr></thead><tbody></tbody></table></div>
         </div>
       </section>
     </div>
@@ -2007,7 +2010,7 @@ html[data-look] .def a{display:inline-block;margin-top:8px;padding:2px 0;font:60
       <p class="sub" id="ld-sub"></p>
       <div class="ld-boards" id="ld-boards"></div>
       <div class="ln-bar ld-bar">
-        <div class="seg" id="ld-group" role="tablist"><button type="button" data-v="scoring" aria-pressed="true">Scoring</button><button type="button" data-v="rebounds" aria-pressed="false">Rebounds</button><button type="button" data-v="playmaking" aria-pressed="false">Playmaking</button><button type="button" data-v="shooting" aria-pressed="false">Shooting</button><button type="button" data-v="efficiency" aria-pressed="false">Efficiency</button><button type="button" data-v="advanced" aria-pressed="false">Advanced</button></div>
+        <div class="seg" id="ld-group" role="tablist"><button type="button" data-v="scoring" aria-pressed="true">Scoring</button><button type="button" data-v="rebounds" aria-pressed="false">Rebounds</button><button type="button" data-v="playmaking" aria-pressed="false">Playmaking</button><button type="button" data-v="shooting" aria-pressed="false">Shooting</button><button type="button" data-v="efficiency" aria-pressed="false">Efficiency</button><button type="button" data-v="advanced" aria-pressed="false">Advanced</button><button type="button" data-v="clutch" aria-pressed="false">Clutch</button></div>
         <div class="seg" id="ld-mode" role="tablist"><button type="button" data-v="pg" aria-pressed="true">Per game</button><button type="button" data-v="p40" aria-pressed="false">Per 40 min</button><button type="button" data-v="tot" aria-pressed="false">Totals</button></div>
         <div class="ln-sel"><label for="ld-pos">Position</label><select id="ld-pos" aria-label="Position"></select></div>
         <div class="ln-sel"><label for="ld-min">Min</label><select id="ld-min" aria-label="Minutes a game"></select></div>
@@ -2313,6 +2316,7 @@ function renderPlayer(){
     if (a) return `<tr class="dnp"><td>${g.round}</td><td>${fmtDate(g.date)}</td><td>${l.home ? t('vs') : '@'} ${l.opp}</td><td class="${l.res === t('W') ? 'w' : 'l'}">${l.res} ${l.score}</td><td colspan="14">${a.kind === 'DNP' ? t('Did not play') : t('Not in the squad')}</td></tr>`;
     return `<tr data-g="${r[0]}" tabindex="0" title="${t('Show this game across the page')}" class="${String(state.game) === String(r[0]) ? 'on' : ''}"><td>${g.round}</td><td>${fmtDate(g.date)}</td><td>${l.home ? t('vs') : '@'} ${l.opp}</td><td class="${l.res === t('W') ? 'w' : 'l'}"><a class="gm-lnk" href="#game/${g.code}" title="${t('Open the game')}">${l.res} ${l.score}</a></td><td>${r[16] ? `<i class="st" data-tip="${t('Started')}">${t('S')}</i>` : ''}${r[1]}</td><td class="k">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}/${r[9]}</td><td>${r[10]}/${r[11]}</td><td>${r[12]}/${r[13]}</td><td>${r[14]}</td><td>${r[15] ?? ''}</td><td>${g.poss != null ? g.poss.toFixed(0) : '–'}</td><td>${rt ? rt.drtg.toFixed(1) : '–'}</td></tr>`; }).join('');
   renderPartners(p, tot);
+  renderClutch(p);
   renderTrend();
   renderCompareOptions();
   $('#log-none').hidden = d.log.length > 0; $('#log-panel .scroll').hidden = d.log.length === 0;
@@ -2332,6 +2336,16 @@ function renderPartners(p, tot){
       return `<div class="ap-r" data-pid="${pid}"><span class="ap-n">${page && CLUBS[page] ? `<a href="#${page}/${pid}" lang="en">${who}</a>` : `<span lang="en">${who}</span>`}</span><span class="ap-b"><i style="width:${(100 * n / mx).toFixed(0)}%"></i></span><b>${n}</b></div>`; }).join('') : `<p class="ap-none">–</p>`}</div>`; };
   $('#ap').setAttribute('style', assistInk(state.team));
   $('#ap').innerHTML = col(P.to, t('He set up'), tot.ast) + col(P.from, t('Set him up'), P.from.reduce((s, e) => s + e[2], 0));
+}
+// clutch time (lineups.py: last five minutes of the fourth quarter or an overtime, margin five or less), season to date, the same
+// numbers as his row on the Leaders page's Clutch tab
+function renderClutch(p){
+  const C = p.cur && p.cur.clutch, show = !!C;
+  $('#cl-cap').hidden = $('#cl-wrap').hidden = !show; if (!show) return;
+  $('#cl-cap').textContent = t('Clutch');
+  const ths = $('#cltab thead').querySelectorAll('th'); ['G', 'Min', 'Pts', 'FG', 'FT', '+/-'].forEach((l, i) => { ths[i].textContent = t(l); });
+  const fgm = C.fgm2 + C.fgm3, fga = C.fga2 + C.fga3;
+  $('#cltab tbody').innerHTML = `<tr><td>${C.g}</td><td>${f1(C.sec / 60)}</td><td class="k">${C.pts}</td><td>${fgm}/${fga}${fga ? ` <small>${f1(100 * fgm / fga)}%</small>` : ''}</td><td>${C.ftm}/${C.fta}</td><td class="${C.pm > 0 ? 'w' : C.pm < 0 ? 'l' : ''}">${C.pm > 0 ? '+' : ''}${C.pm}</td></tr>`;
 }
 function renderTiles(){
   const d = ds(), tot = d.tot, gp = tot.gp || 1, played = tot.gp > 0, p40 = state.rate === 'p40', row = gameRow(), pc = row ? {} : (p40 ? d.pct40 : d.pct) || {};
@@ -3057,6 +3071,20 @@ const GLOSS = /** @type {[string, string[][]][]} */ ([
   ['Games', [
     ['wp', '', 'Win probability', 'The home club’s chance of winning at each moment, from a model fitted on last season’s play-by-play that weighs the margin, the time left, the home court, both clubs’ average margins so far this season and who has the ball.', ''],
   ]],
+  ['Clutch', [
+    ['clutch', '', 'Clutch time', 'The last five minutes of the fourth quarter or of an overtime with the margin at five points or less, from the play-by-play clock and score. A play counts when the game is in clutch time just before it, so the basket that takes a lead from 5 to 7 is a clutch basket.', 'Q4 or OT, 5:00 or less left, margin ≤ 5'],
+    ['clg', 'G', 'Clutch games', 'Games in which the player was on the court in clutch time.', ''],
+    ['clmin', 'CL MIN', 'Clutch minutes', 'Minutes on the court in clutch time, rebuilt from the substitution log.', ''],
+    ['clpts', 'CL PTS', 'Clutch points', 'Points scored in clutch time.', ''],
+    ['clfg', 'CL FGM-A', 'Clutch field goals', 'Twos and threes made and attempted in clutch time.', ''],
+    ['clfgp', 'CL FG%', 'Clutch field goal percentage', 'Share of clutch field goals made; the board and column rank players with at least 10 clutch attempts.', 'clutch FGM ÷ clutch FGA'],
+    ['clft', 'CL FTM-A', 'Clutch free throws', 'Free throws made and attempted in clutch time.', ''],
+    ['clpm', 'CL +/-', 'Clutch plus-minus', 'The club’s points less the opponent’s in clutch time while the player was on the court.', ''],
+    ['clrec', '', 'Clutch record', 'Wins and losses in the games that reached clutch time.', ''],
+    ['clnet', '', 'Clutch net rating', 'The club’s margin per 100 possessions in clutch time, the possessions the average of the two clubs’ counts as for the season ratings; a few minutes a game, so read it with the score.', '100 × (clutch PTS − opponent clutch PTS) ÷ clutch possessions'],
+    ['clscore', '', 'Clutch score', 'Points scored and allowed in clutch time over the season.', ''],
+    ['closers', '', 'Closing fives', 'The five-man units that played the most clutch minutes for the club, with their plus-minus in that time.', ''],
+  ]],
   ['Leaders', [
     ['qual', '', 'Qualified', 'Per-game and per-40 rankings count a player once he has played 70% of his club’s games at 10 minutes a game; in Totals everyone ranks.', 'GP ≥ 0.7 × club games (rounded up) and MIN ÷ GP ≥ 10'],
     ['q2p', '', '2P% floor', 'The 2P% column ranks players with at least 15 two-point attempts.', '2PA ≥ 15'],
@@ -3080,7 +3108,8 @@ const CMP_DEF = {'Minutes a game': 'min avg', 'Points per 40': 'pts avg', Usage:
   'Rebounds per 40': 'reb avg', 'Rebound rate': 'rebp', 'Rim FG%': 'rimfg', 'Share of shots from three': 'three', 'Shot quality': 'quality', 'Shooting skill per 100': 'skill', 'On / off per 40': 'onoff40', 'PIR per 40': 'pir avg'};
 const LEAD_DEF = {gp: 'gp', min: 'min', pts: 'pts qual', reb: 'reb qual', oreb: 'oreb qual', dreb: 'dreb qual', ast: 'ast qual', tov: 'tov qual', stl: 'stl qual', blk: 'blk qual', pir: 'pir qual', pm: 'pm qual',
   fga3: 'fga3 qual', fg2: 'fg2 ma qual', fg3: 'fg3 ma qual', ft: 'ft ma qual', fg2p: 'fg2p q2p', fg3p: 'fg3p q3p', ftp: 'ftp qft', ts: 'ts qual qts', usg: 'usg qual', ast_pct: 'astp qual', tov_pct: 'tovp qual',
-  reb_pct: 'rebp qual', ast_tov: 'asttov qual', rapm: 'rapm qual', rapm_o: 'rapmo qual', rapm_d: 'rapmd qual', pax: 'pax qual'};
+  reb_pct: 'rebp qual', ast_tov: 'asttov qual', rapm: 'rapm qual', rapm_o: 'rapmo qual', rapm_d: 'rapmd qual', pax: 'pax qual',
+  c_min: 'clmin clutch', c_pts: 'clpts clutch', c_fg: 'clfg clutch', c_fgp: 'clfgp clutch', c_ft: 'clft clutch', c_pm: 'clpm clutch'};
 const GAME_DEF = {'Field goals': 'fg fgp', '2 pointers': 'fg2 fg2p', '3 pointers': 'fg3 fg3p', 'Free throws': 'ft ftp', 'xFG%': 'xfg', Rebounds: 'reb', 'Offensive rebounds': 'oreb', Assists: 'ast', Steals: 'stl', Blocks: 'blk', Turnovers: 'tov', PIR: 'pir', Points: 'pts'};
 
 // the card: above its label (never over the number it explains), below it only when the label's box holds the number, the page
@@ -3519,18 +3548,23 @@ const LEAD = (() => {
   const st = {group: 'scoring', mode: 'pg', pos: 'all', min: 0, club: 'all', q: '', qual: false, sort: 'pts', dir: -1};
   let D = null, loading = null;
   const GROUPS = {scoring: ['pts', 'fg2', 'fg2p', 'fg3', 'fg3p', 'ft', 'ftp', 'ts'], rebounds: ['reb', 'oreb', 'dreb', 'reb_pct'], playmaking: ['ast', 'tov', 'ast_tov', 'ast_pct', 'tov_pct'],
-                  shooting: ['fga3', 'fg3p', 'fg2p', 'ftp', 'ts'], efficiency: ['pir', 'pm', 'stl', 'blk', 'usg'], advanced: ['rapm', 'rapm_o', 'rapm_d', 'pax', 'ts', 'usg']};
+                  shooting: ['fga3', 'fg3p', 'fg2p', 'ftp', 'ts'], efficiency: ['pir', 'pm', 'stl', 'blk', 'usg'], advanced: ['rapm', 'rapm_o', 'rapm_d', 'pax', 'ts', 'usg'],
+                  clutch: ['c_pts', 'c_min', 'c_fg', 'c_fgp', 'c_ft', 'c_pm']};
   const COLS = {gp: {l: 'GP', k: 'gp'}, min: {l: 'MIN', k: 'min'},
     pts: {l: 'PTS', k: 'count'}, reb: {l: 'REB', k: 'count'}, oreb: {l: 'OREB', k: 'count'}, dreb: {l: 'DREB', k: 'count'}, ast: {l: 'AST', k: 'count'}, tov: {l: 'TOV', k: 'count', inv: true},
     stl: {l: 'STL', k: 'count'}, blk: {l: 'BLK', k: 'count'}, pir: {l: 'PIR', k: 'count'}, pm: {l: '+/-', k: 'count', plus: true}, fga3: {l: '3PA', k: 'count'},
     fg2: {l: '2PM-A', k: 'ma', m: 'fgm2', a: 'fga2'}, fg3: {l: '3PM-A', k: 'ma', m: 'fgm3', a: 'fga3'}, ft: {l: 'FTM-A', k: 'ma', m: 'ftm', a: 'fta'},
     fg2p: {l: '2P%', k: 'pct', m: 'fgm2', a: 'fga2', min: () => 15}, fg3p: {l: '3P%', k: 'pct', m: 'fgm3', a: 'fga3', min: () => D.min_3pa || 15}, ftp: {l: 'FT%', k: 'pct', m: 'ftm', a: 'fta', min: () => 10}, ts: {l: 'TS%', k: 'ts'},
     usg: {l: 'USG%', k: 'rate'}, ast_pct: {l: 'AST%', k: 'rate'}, tov_pct: {l: 'TOV%', k: 'rate', inv: true}, reb_pct: {l: 'REB%', k: 'rate'}, ast_tov: {l: 'AST/TOV', k: 'ratio'},
-    rapm: {l: 'RAPM', k: 'rate', plus: true}, rapm_o: {l: 'O-RAPM', k: 'rate', plus: true}, rapm_d: {l: 'D-RAPM', k: 'rate', plus: true}, pax: {l: 'PTS vs xFG', k: 'count', plus: true, d: 1}};
+    rapm: {l: 'RAPM', k: 'rate', plus: true}, rapm_o: {l: 'O-RAPM', k: 'rate', plus: true}, rapm_d: {l: 'D-RAPM', k: 'rate', plus: true}, pax: {l: 'PTS vs xFG', k: 'count', plus: true, d: 1},
+    // clutch time, season totals whatever the mode (lineups.py via build.py's leaders.json "cl")
+    c_min: {l: 'CL MIN', k: 'cl', d: 1}, c_pts: {l: 'CL PTS', k: 'cl'}, c_fg: {l: 'CL FGM-A', k: 'clma', m: 'c_fgm', a: 'c_fga'}, c_fgp: {l: 'CL FG%', k: 'pct', m: 'c_fgm', a: 'c_fga', min: () => 10},
+    c_ft: {l: 'CL FTM-A', k: 'clma', m: 'c_ftm', a: 'c_fta'}, c_pm: {l: 'CL +/-', k: 'cl', plus: true}};
   // the four basic boards, or with the Advanced group on, its own four; `m` is the mode a board reads and switches the table to
   const BOARDS = [{k: 'pts', t: 'Points per game', g: 'scoring', m: 'pg'}, {k: 'reb', t: 'Rebounds per game', g: 'rebounds', m: 'pg'}, {k: 'ast', t: 'Assists per game', g: 'playmaking', m: 'pg'}, {k: 'fg3p', t: '3-point percentage', g: 'shooting'}];
   const ADV_BOARDS = [{k: 'rapm', t: 'RAPM', g: 'advanced'}, {k: 'pax', t: 'Points above xFG', g: 'advanced', m: 'tot'}, {k: 'ts', t: 'True shooting', g: 'advanced'}, {k: 'usg', t: 'Usage rate', g: 'advanced'}];
-  const BOARD_DEF = {pts: 'pts qual', reb: 'reb qual', ast: 'ast qual', fg3p: 'fg3p q3p', rapm: 'rapm qual', pax: 'pax', ts: 'ts qual qts', usg: 'usg qual'};
+  const CL_BOARDS = [{k: 'c_pts', t: 'Clutch points', g: 'clutch'}, {k: 'c_pm', t: 'Clutch plus-minus', g: 'clutch'}, {k: 'c_fgp', t: 'Clutch FG%', g: 'clutch'}, {k: 'c_min', t: 'Clutch minutes', g: 'clutch'}];
+  const BOARD_DEF = {pts: 'pts qual', reb: 'reb qual', ast: 'ast qual', fg3p: 'fg3p q3p', rapm: 'rapm qual', pax: 'pax', ts: 'ts qual qts', usg: 'usg qual', c_pts: 'clpts clutch', c_pm: 'clpm clutch', c_fgp: 'clfgp clutch', c_min: 'clmin clutch'};
   const num = (v, d = 1, plus) => v == null ? '–' : `${plus && v > 0 ? '+' : ''}${rnd(+v, d).toLocaleString(LOCALE(), {maximumFractionDigits: d, minimumFractionDigits: d})}`;
   const scale = r => st.mode === 'tot' ? 1 : st.mode === 'p40' ? (r.min ? 40 / r.min : 0) : 1 / r.gp;
   const dec = () => st.mode === 'tot' ? 0 : 1;
@@ -3544,6 +3578,8 @@ const LEAD = (() => {
     if (c.k === 'pct') { const ok = r[c.a] >= c.min(); return {v: ok ? r[c.m] / r[c.a] : null, txt: ok ? num(100 * r[c.m] / r[c.a]) : '–', q: ok}; }
     if (c.k === 'ts') { const fga = r.fga2 + r.fga3, d = 2 * (fga + 0.44 * r.fta); return {v: d ? r.pts / d : null, txt: d ? num(100 * r.pts / d) : '–', q: q && d >= 2 * TS_MIN}; }
     if (c.k === 'rate') return {v: r[k], txt: num(r[k], 1, c.plus), q: q && r[k] != null};
+    if (c.k === 'cl') return r[k] == null ? {v: null, txt: '–', q: false} : {v: r[k], txt: num(r[k], c.d || 0, c.plus), q: true};
+    if (c.k === 'clma') return r[c.a] == null ? {v: null, txt: '–', q: false} : {v: r[c.m], txt: `${r[c.m]}-${r[c.a]}`, q: true};
     if (c.k === 'ratio') return {v: r.tov ? r.ast / r.tov : null, txt: r.tov ? num(r.ast / r.tov, 2) : '–', q};
     return {v: null, txt: '–', q: false};
   }
@@ -3551,7 +3587,8 @@ const LEAD = (() => {
   const posLabel = p => t(p === 'Guard' ? 'Guards' : p === 'Center' ? 'Centers' : 'Forwards');
   function load(){
     if (D) return Promise.resolve(D);
-    if (!loading) loading = fetch(`${META.path}leaders.json?v=${encodeURIComponent(META.built)}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => (D = j));
+    if (!loading) loading = fetch(`${META.path}leaders.json?v=${encodeURIComponent(META.built)}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { for (const r of j.rows) if (r.cl) { const [, sec, pts, fgm2, fga2, fgm3, fga3, ftm, fta, , , , , pm] = r.cl;
+      Object.assign(r, {c_min: sec / 60, c_pts: pts, c_fgm: fgm2 + fgm3, c_fga: fga2 + fga3, c_ftm: ftm, c_fta: fta, c_pm: pm}); } return (D = j); });
     return loading;
   }
   function rows(){
@@ -3563,10 +3600,11 @@ const LEAD = (() => {
   function boards(){
     const me = state.data && player() ? player().pid : null;
     // every board takes the table's qualifiers (the 3-point board its attempt gate) and prints its value as the table does
-    const val = {fg3p: r => r.fgm3 / r.fga3, ts: r => { const d = 2 * (r.fga2 + r.fga3 + 0.44 * r.fta); return d ? r.pts / d : null; }, rapm: r => r.rapm, usg: r => r.usg, pax: r => r.pax};
-    const txt = {fg3p: v => num(100 * v), ts: v => num(100 * v), rapm: v => num(v, 1, true), pax: v => num(v, 1, true)};
-    return (st.group === 'advanced' ? ADV_BOARDS : BOARDS).map(b => {
-      const pool = D.rows.filter(r => b.k === 'fg3p' ? r.fga3 >= (D.min_3pa || 15) : b.k === 'ts' ? cell(r, 'ts').q && !!r.q : r.q);
+    const val = {fg3p: r => r.fgm3 / r.fga3, ts: r => { const d = 2 * (r.fga2 + r.fga3 + 0.44 * r.fta); return d ? r.pts / d : null; }, rapm: r => r.rapm, usg: r => r.usg, pax: r => r.pax,
+      c_pts: r => r.c_pts, c_pm: r => r.c_pm, c_fgp: r => r.c_fgm / r.c_fga, c_min: r => r.c_min};
+    const txt = {fg3p: v => num(100 * v), ts: v => num(100 * v), rapm: v => num(v, 1, true), pax: v => num(v, 1, true), c_pts: v => num(v, 0), c_pm: v => num(v, 0, true), c_fgp: v => num(100 * v), c_min: v => num(v)};
+    return (st.group === 'advanced' ? ADV_BOARDS : st.group === 'clutch' ? CL_BOARDS : BOARDS).map(b => {
+      const pool = D.rows.filter(r => b.g === 'clutch' ? cell(r, b.k).q : b.k === 'fg3p' ? r.fga3 >= (D.min_3pa || 15) : b.k === 'ts' ? cell(r, 'ts').q && !!r.q : r.q);
       const top = pool.map(r => ({r, v: (val[b.k] || (x => x[b.k] / x.gp))(r)})).filter(x => x.v != null).sort((a, c) => (c.v - a.v) || (c.r.gp - a.r.gp)).slice(0, 5);
       return `<button type="button" class="ld-board${st.sort === b.k && st.group === b.g ? ' on' : ''}" data-k="${b.k}" data-g="${b.g}"${b.m ? ` data-m="${b.m}"` : ''} data-def="${BOARD_DEF[b.k]}" data-def-at="ld-board-${b.k}"><b>${t(b.t)}</b><ol>${top.map(({r, v}) => { const n = nameOf(r.name), c = CLUBS[r.c] || {};
         return `<li${r.pid === me ? ' class="me"' : ''}><img src="${c.logo || ''}" alt="" width="20" height="20" loading="lazy"><span lang="en">${n.first.slice(0, 1)}. ${n.sur}</span><i>${(txt[b.k] || num)(v)}</i></li>`; }).join('')}</ol></button>`;
@@ -3582,6 +3620,7 @@ const LEAD = (() => {
     $('#ld-qual').checked = st.qual; $('#ld-find').value = st.q;
     for (const b of $('#ld-group').children) b.setAttribute('aria-pressed', b.dataset.v === st.group);
     for (const b of $('#ld-mode').children) b.setAttribute('aria-pressed', b.dataset.v === st.mode);
+    $('#ld-mode').hidden = st.group === 'clutch';   // clutch columns are season totals in every mode
     $('#ld-boards').innerHTML = boards();
     const cols = ['gp', 'min', ...GROUPS[st.group]], list = rows(), me = state.data && player() ? player().pid : null;
     const th = k => { const c = COLS[k], on = st.sort === k; return `<th scope="col" class="n${on ? ' on' : ''}" data-k="${k}" aria-sort="${on ? (st.dir < 0 ? 'descending' : 'ascending') : 'none'}"${defSort(LEAD_DEF[k], `ld-${k}`)}><button type="button">${t(c.l)}${on ? `<i>${st.dir < 0 ? '▼' : '▲'}</i>` : ''}</button></th>`; };
@@ -3673,9 +3712,28 @@ const CLUB = (() => {
     const R = META.ratings || {}, me = R[code]; if (!me || !me.g) return '';
     const m = TEAMRT.codes().length;
     const tile = (key, lab, note) => `<div class="st-tile" data-k="${key}"${def(`${key}${key === 'pace' ? ' poss' : ''} rank`)}><span class="lab">${lab}</span><span class="val"><em>${TEAMRT.fmt(code, key)}</em></span><span class="note"><a href="${TEAMRT.link(key)}" title="${t('Every club ranked')}">${t('{r} of {m}', {r: ord(TEAMRT.rank(code, key)), m})}</a>${note ? ' · ' + note : ''}</span></div>`;
-    return `<h2>${t('Ratings')}</h2><p class="cb-sub">${t('Points scored and allowed per 100 possessions, and possessions a game, with the club\'s rank in the league.')}</p><div class="st-tiles cb-tiles">`
+    return `<h2>${t('Ratings')}</h2><p class="cb-sub">${t('Points scored and allowed per 100 possessions, and possessions a game, with the club\'s rank in the league.')}</p><div class="st-tiles cb-tiles" id="cb-rt">`
       + tile('ortg', t('Offensive rating')) + tile('drtg', t('Defensive rating'), t('lower is better'))
       + tile('net', t('Net rating')) + tile('pace', t('Pace'), t('possessions a game')) + `</div>`;
+  }
+  // clutch time (build.py club_clutch): record in the games that reached it, rating and score in it, its top scorer, the fives that
+  // closed most and the club's clutch scorers; the net rating ranks among clubs with clutch time (META.clutch)
+  function clutch(code){
+    const C = team().clutch; if (!C) return '';
+    const all = META.clutch || {}, nets = Object.keys(all).filter(c => all[c][3] != null), rank = C.n == null ? null : 1 + nets.filter(c => all[c][3] > C.n).length;
+    const sg = v => (v > 0 ? '+' : '') + v, roster = {}; for (const p of team().players) roster[p.pid] = p;
+    const sur = pid => nameOf(C.names[pid] || pid).sur, link = pid => roster[pid] ? `<a href="#${code}/${pid}" lang="en">${sur(pid)}</a>` : `<span lang="en">${sur(pid)}</span>`;
+    const tile = (k, lab, val, note) => `<div class="st-tile" data-k="${k}"${def(`${k} clutch`)}><span class="lab">${lab}</span><span class="val"><em>${val}</em></span><span class="note">${note}</span></div>`;
+    const top = C.scorers[0];
+    const fives = C.fives.map((f, i) => `<tr><td class="no">${i + 1}</td><td class="nm">${f.p.map(sur).join(' <i>·</i> ')}</td><td class="k">${f1(f.s / 60)}</td><td class="k net ${f.pm >= 0 ? 'w' : 'l'}">${sg(f.pm)}</td></tr>`).join('');
+    const scorers = C.scorers.map(([pid, sec, pts, fgm, fga, pm], i) => `<tr><td class="no">${i + 1}</td><td class="nm">${link(pid)}</td><td class="k">${f1(sec / 60)}</td><td class="k">${pts}</td><td class="k">${fgm}/${fga}</td><td class="k net ${pm >= 0 ? 'w' : 'l'}">${sg(pm)}</td></tr>`).join('');
+    return `<h2 id="cb-clutch"${def('clutch')}>${t('Clutch')}</h2><div class="st-tiles cb-tiles" id="cb-cl">`
+      + tile('clrec', t('Clutch record'), `${C.w}-${C.l}`, t('{n} games', {n: C.g}))
+      + tile('clnet', t('Clutch net rating'), C.n == null ? '–' : (C.n > 0 ? '+' : '') + f1(C.n), rank ? t('{r} of {m}', {r: ord(rank), m: nets.length}) : '')
+      + tile('clscore', t('Clutch score'), `${C.pts}–${C.opp}`, `${f1(C.sec / 60)} ${t('min')}`)
+      + tile('clpts', t('Top clutch scorer'), top ? `<span lang="en">${sur(top[0])}</span>` : '–', top ? `${top[2]} ${t('pts')} · ${top[3]}/${top[4]}` : '') + `</div>`
+      + `<div class="cb-two cl-two"><div class="cb-wrap scroll"><table class="cb-tab"><thead><tr><th>#</th><th${def('closers lineup')}>${t('Closing fives')}</th><th class="k"${def('clmin')}>${t('Min')}</th><th class="k"${def('clpm')}>+/-</th></tr></thead><tbody>${fives}</tbody></table></div>
+      <div class="cb-wrap scroll"><table class="cb-tab"><thead><tr><th>#</th><th>${t('Player')}</th><th class="k"${def('clmin')}>${t('Min')}</th><th class="k"${def('clpts')}>${t('Pts')}</th><th class="k"${def('clfg clfgp')}>${t('FG')}</th><th class="k"${def('clpm')}>+/-</th></tr></thead><tbody>${scorers || `<tr><td colspan="6">–</td></tr>`}</tbody></table></div></div>`;
   }
   function roster(code){
     const ps = team().players.map((p, i) => ({p, i, tot: (p.cur && p.cur.tot) || {}})), key = sortKey;
@@ -3764,7 +3822,7 @@ const CLUB = (() => {
   }
   function render(){
     const code = state.team; if (!code || !team()) return;
-    el.innerHTML = hero(code) + `<div class="in cb-in">${ratings(code)}${roster(code)}${lineups(code)}${network(code)}${chart(code)}${fixtures(code)}</div>`;
+    el.innerHTML = hero(code) + `<div class="in cb-in">${ratings(code)}${clutch(code)}${roster(code)}${lineups(code)}${network(code)}${chart(code)}${fixtures(code)}</div>`;
     document.title = `${(CLUBS[code] || {}).name || code} · Player Lab`;
     if (typeof scrollEnds === 'function') scrollEnds();
     if (!bound) { bound = true; el.addEventListener('click', e => { const f = e.target.closest('button[data-follow-club]'); if (f) { const c = f.dataset.followClub, on = FOLLOW.toggleClub(c); render(); COVER.render(); toast(t(on ? 'Following {name}' : 'No longer following {name}', {name: (CLUBS[c] || {}).name || c})); return; } const nd = e.target.closest('#an .an-n'); if (nd || e.target.closest('#an')) { focusNet(nd ? nd.dataset.p : ''); return; } const b = e.target.closest('button[data-sort]'); if (!b) return; sortKey = b.dataset.sort; render(); });

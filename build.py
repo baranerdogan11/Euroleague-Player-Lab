@@ -59,6 +59,35 @@ as_path = os.path.join(W, "assists.parquet")
 con.execute(f"create view assists as select * from read_parquet('{as_path}')" if os.path.exists(as_path) else "create view assists as select null::int game, null::varchar club, null::varchar passer, null::varchar scorer where false")
 PNAME = dict(con.execute("select player, name from players").fetchall())
 ACTIVE_CLUB = dict(con.execute("select player, club from roster_stints where active").fetchall())
+# clutch time (lineups.py): the last five minutes of the fourth quarter or an overtime with the margin at five or less
+for t, cols in (("clutch_players", "null::int game, null::varchar player, null::varchar club, null::int sec, null::int pm"),
+                ("clutch_stints", "null::int game, null::varchar club, null::int stint, null::varchar[] players, null::int sec, null::int pts, null::int opp_pts")):
+    _p = os.path.join(W, t + ".parquet")
+    con.execute(f"create view {t} as select * from read_parquet('{_p}')" if os.path.exists(_p) else f"create view {t} as select {cols} where false")
+CLUTCH_KEYS = ("pts", "fgm2", "fga2", "fgm3", "fga3", "ftm", "fta", "reb", "ast", "stl", "tov", "pm")
+CLUTCH_P = {r[0]: dict(zip(("g", "sec") + CLUTCH_KEYS, r[1:])) for r in con.execute(
+    f"select player, count(*), sum(sec)::int, {', '.join(f'sum({k})::int' for k in CLUTCH_KEYS)} from clutch_players where sec > 0 or pts + fga2 + fga3 + fta > 0 group by 1").fetchall()}
+
+
+def club_clutch(code):
+    """The club's clutch time this season: record in the games that reached it, points both ways, net rating per 100 possessions
+    (the site's estimate, FGA - OREB + TOV + 0.44 FTA, averaged over the two sides), the fives that closed most (most clutch seconds) and its
+    clutch scorers. None before its first clutch game."""
+    tm = rows("""select count(distinct c.game) g, count(distinct c.game) filter (where (c.club = g.home) = (g.home_score > g.away_score)) w, sum(sec)::int sec,
+                        sum(pts)::int pts, sum(opp_pts)::int opp, sum(fga - oreb + tov + 0.44 * fta)::double po, sum(opp_fga - opp_oreb + opp_tov + 0.44 * opp_fta)::double pd
+                 from clutch_stints c join games g using (game) where c.club = ?""", code)[0]
+    if not tm["g"]:
+        return None
+    rate = lambda pts, opp, po, pd: round(200 * (pts - opp) / (po + pd), 1) if po + pd >= 2 else None   # one count for both sides, as club_ratings does
+    fives = [{"p": ["P" + x for x in r["players"]], "g": r["g"], "s": r["sec"], "pm": r["pts"] - r["opp"]}
+             for r in rows("""select list_sort(players) players, count(distinct game) g, sum(sec)::int sec, sum(pts)::int pts, sum(opp_pts)::int opp
+                              from clutch_stints where club = ? group by 1 having sum(sec) > 0 order by sum(sec) desc, sum(pts) - sum(opp_pts) desc limit 3""", code)]
+    scorers = [["P" + r["player"], r["sec"], r["pts"], r["fgm"], r["fga"], r["pm"]]
+               for r in rows("""select player, sum(sec)::int sec, sum(pts)::int pts, sum(fgm2 + fgm3)::int fgm, sum(fga2 + fga3)::int fga, sum(pm)::int pm
+                                from clutch_players where club = ? group by 1 having sum(pts) > 0 order by sum(pts) desc, sum(sec), player limit 5""", code)]
+    pids = {x for f in fives for x in f["p"]} | {r[0] for r in scorers}
+    return {"g": tm["g"], "w": tm["w"], "l": tm["g"] - tm["w"], "sec": tm["sec"], "pts": tm["pts"], "opp": tm["opp"], "n": rate(tm["pts"], tm["opp"], tm["po"], tm["pd"]),
+            "fives": fives, "scorers": scorers, "names": {pid: PNAME.get(pid[1:]) for pid in pids}}
 
 
 def assist_partners(player, ast):
@@ -304,7 +333,7 @@ for c in clubs:
                         "birth": str(r["birth_date"]) if r["birth_date"] else None, "country": r["country"],
                         "photo": f"photos/{r['player']}.webp" if os.path.exists(os.path.join(ROOT, "photos", f"{r['player']}.webp")) else None,
                         "cur": {"tot": tot, "log": log, "absent": absent, "shots": shots, "games": games, "xfg": xfg, "profile": profile_of(r["player"], gidx), "role": role, "role_g": role_g, "pos_group": pos_group(r["position"]),
-                                "partners": assist_partners(r["player"], tot["ast"])}})
+                                "partners": assist_partners(r["player"], tot["ast"]), "clutch": CLUTCH_P.get(r["player"])}})
     collected[code] = players
 
 # league percentiles among rotation players (3+ games, 10+ minutes a game), per game and per 40 minutes; turnovers inverted so higher is better
@@ -373,6 +402,7 @@ def league_refs(season):
     return {"season": season, "shots": len(sh), "zones": zones, "splits": splits, "by_pos": by_pos}
 
 
+CLUTCH_C = {}
 league = league_refs(SEASON) or (league_refs(PRIORS["reference_season"]) if PRIORS else None)
 for code, players in collected.items():
     for p in players:
@@ -385,7 +415,8 @@ for code, players in collected.items():
         p["cur"]["per40"] = {k: round(tot[k] * 40 / tot["min"], 1) for k in COUNTING} if tot["min"] else None
     played = con.execute("select count(*) from games where played and ? in (home, away)", [code]).fetchone()[0]
     upcoming = rows("select game as code, round, cast(date as varchar) as date, home, away, phase from games where not played and ? in (home, away) order by date limit 10", code)
-    json.dump({"code": code, "season": SEASON, "label": label(SEASON), "games_played": played, "upcoming": upcoming, "players": players, "assists": club_assists(code), "real_code": code},
+    CLUTCH_C[code] = club_clutch(code)
+    json.dump({"code": code, "season": SEASON, "label": label(SEASON), "games_played": played, "upcoming": upcoming, "players": players, "assists": club_assists(code), "clutch": CLUTCH_C[code], "real_code": code},
               open(os.path.join(OUT, f"{code}.json"), "w"), separators=(",", ":"), ensure_ascii=False)
     summary.append((code, len(players), played, sum(len(p["cur"]["shots"]) for p in players)))
 # share stubs: the app is one hash-routed page, which link previews cannot read, so every player gets a static p/<pid>.html carrying his
@@ -959,7 +990,8 @@ def leaders_json():
                              **{k: t[k] for k in ("pts", "reb", "oreb", "dreb", "ast", "stl", "blk", "tov", "pir", "fgm2", "fga2", "fgm3", "fga3", "ftm", "fta", "pf")}, "pm": t["plusminus"],
                              "usg": role.get("usg"), "ast_pct": role.get("ast_pct"), "tov_pct": role.get("tov_pct"), "reb_pct": role.get("reb_pct"),
                              "rapm": role.get("rapm"), "rapm_o": role.get("rapm_o"), "rapm_d": role.get("rapm_d"), "pax": round(xf["pts"] - xf["xpts"], 2) if xf else None,
-                             "q": int(t["gp"] >= need and t["min"] / t["gp"] >= LB_MPG)})
+                             "q": int(t["gp"] >= need and t["min"] / t["gp"] >= LB_MPG),
+                             **({"cl": [cl[k] for k in ("g", "sec") + CLUTCH_KEYS]} if (cl := p["cur"].get("clutch")) else {})})
     out = {"season": SEASON, "built": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"), "rounds": rounds, "min_gp": L.get("min_gp"), "min_mpg": L.get("min_mpg", LB_MPG),
            "min_3pa": L.get("min_3pa"), "provisional": bool(L.get("provisional")), "games": cg, "rows": out_rows}
     drift_check(PREV_LEADERS, out)
@@ -1016,7 +1048,7 @@ card = json.load(open(card_path)) if os.path.exists(card_path) else None
 meta = {"season": SEASON, "label": label(SEASON), "model": {"version": card["version"], "trained_on": card["trained_on"], "training_seasons": card.get("training_seasons", [card["trained_on"]]), "logloss": card["metrics_test"][card["chosen"]]["logloss"],
                                                            "auc": card["metrics_test"][card["chosen"]]["auc"], "n_shots": card["n_shots"]} if card else None, "clubs": [{"code": c["club"], "name": c["name"], "short": c["short"], "country": c["country"], "city": c["city"], "logo": c["logo"], "base": PALETTES.get(c["club"], DEFAULT_PALETTE)[0], "accent": PALETTES.get(c["club"], DEFAULT_PALETTE)[1]} for c in clubs],
         "league_n": league_n, "pool_rule": "3+ games, 10+ minutes a game", "league": league, "def_adjusted": DEF_ADJ is not None,
-        "ratings": club_ratings(), "standings": standings(), "lineups": lineups_json(), "medians": medians, "leaders": LEADERS,
+        "ratings": club_ratings(), "clutch": {c: [v["g"], v["w"], v["l"], v["n"]] for c, v in CLUTCH_C.items() if v}, "standings": standings(), "lineups": lineups_json(), "medians": medians, "leaders": LEADERS,
         "roster": [{"pid": p["pid"], "name": p["name"], "club": code, "dorsal": p["dorsal"], "pos": p["cur"]["pos_group"], "ph": 1 if p["photo"] else 0,
                     "lr": [LB_RANK[k].get(p["pid"], 0) for k in ("pts", "reb", "ast", "fg3")]} for code, ps in collected.items() for p in ps],
         "priors": {"league_quality": PRIORS["league_quality"], "k_skill": PRIORS["k_skill"], "k_quality": PRIORS["k_quality"], "reference_season": PRIORS["reference_season"],

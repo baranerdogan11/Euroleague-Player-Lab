@@ -5,7 +5,13 @@ Reads the warehouse (box, games, events) and writes two Parquet tables:
   stints    one row per club per stretch of play with an unchanged five (game, club, stint): the five players,
             seconds, and both clubs' points, field-goal attempts, offensive rebounds, turnovers and free-throw
             attempts during the stretch (possessions = FGA - OREB + TOV + 0.44 FTA, the same estimate the site
-            uses for pace)
+            uses for pace), and where it began: t0, seconds of play before it, and margin0, the club's score minus the
+            opponent's at that moment
+  clutch_stints  the part of each stint played in clutch time (the last five minutes of the fourth quarter or an
+            overtime with the margin at five points or less), same columns as stints without t0 and margin0
+  clutch_players one row per player per game with clutch time on court: seconds, plus-minus, and his own points,
+            shots, free throws, rebounds, assists, steals and turnovers in clutch time. A play counts as clutch when the
+            game is in clutch time just before it, so the basket that takes the margin from 5 to 7 is a clutch basket.
   oncourt   one row per player per game: seconds on court from the reconstruction, next to the box-score minutes
 
 Validation: every club has exactly five on the floor at every event, and each player's reconstructed seconds
@@ -35,6 +41,7 @@ rows = lambda q: [dict(zip([d[0] for d in con.description], r)) for r in con.exe
 POINTS = {"2FGM": 2, "3FGM": 3, "FTM": 1}
 FGA = {"2FGA", "2FGM", "3FGA", "3FGM"}
 PERIOD_SEC = lambda per: 300 if per >= 5 else 600
+CLUTCH_SEC, CLUTCH_MARGIN = 300, 5                 # clutch time: the last five minutes of the fourth quarter or an overtime, margin at most five
 starters = {}
 for r in rows("select game, club, player from box where starter"):
     starters.setdefault((r["game"], r["club"]), set()).add(r["player"])
@@ -43,6 +50,7 @@ games = {g["game"]: (g["home"], g["away"]) for g in rows("select game, home, awa
 
 SKIP_MIN = 3.0                                     # minutes off the box score that mark a game's play-by-play as broken
 stints, oncourt, problems, skipped = [], [], [], []
+clutch_stints, clutch_players = [], []
 by_game = {}
 for e in rows("select * from events order by game, seq"):
     by_game.setdefault(e["game"], []).append(e)
@@ -90,45 +98,79 @@ for gc, evs in by_game.items():
     if gc not in games:
         continue
     evs = chronological(evs)
-    first_stint, first_on = len(stints), len(oncourt)
+    first_stint, first_on, first_cs, first_cp = len(stints), len(oncourt), len(clutch_stints), len(clutch_players)
     home, away = games[gc]
     on = {c: set(starters.get((gc, c), set())) for c in (home, away)}
     if any(len(v) != 5 for v in on.values()):
         problems.append(f"game {gc}: starters {[len(v) for v in on.values()]}"); continue
     secs = {}                                     # (player) -> seconds on court
     cur = {c: {"pts": 0, "fga": 0, "oreb": 0, "tov": 0, "fta": 0} for c in (home, away)}
-    sec = 0                                       # seconds played in the current stint
+    ccur = {c: {"pts": 0, "fga": 0, "oreb": 0, "tov": 0, "fta": 0} for c in (home, away)}   # the same, clutch time only
+    sec = csec = 0                                # seconds played in the current stint, and how many of them in clutch time
+    t0 = 0                                        # seconds of play before the current stint
+    score = {home: 0, away: 0}                    # running score, and the score when the current stint began
+    score0 = dict(score)
+    cpl = {}                                      # (club, player) -> his clutch line in this game
     per, clock = 1, 600                           # current period and last known clock (seconds remaining)
     idx = {c: 0 for c in (home, away)}
 
+    def line(c, p):
+        return cpl.setdefault((c, p), {"game": gc, "player": p, "club": c, "sec": 0, "pm": 0, "pts": 0, "fgm2": 0, "fga2": 0, "fgm3": 0, "fga3": 0,
+                                       "ftm": 0, "fta": 0, "reb": 0, "ast": 0, "stl": 0, "tov": 0})
+
     def flush():
         """Close the current stint for both clubs if any time or any possession passed."""
-        global sec
+        global sec, csec, t0, score0
         if sec <= 0 and all(v["fga"] + v["tov"] + v["fta"] == 0 for v in cur.values()):
             return
+        clutch = csec > 0 or any(v["fga"] + v["tov"] + v["fta"] + v["pts"] > 0 for v in ccur.values())
         for c in (home, away):
             o = away if c == home else home
-            stints.append({"game": gc, "club": c, "stint": idx[c], "players": sorted(on[c]), "sec": sec, "pts": cur[c]["pts"], "opp_pts": cur[o]["pts"],
-                           "fga": cur[c]["fga"], "oreb": cur[c]["oreb"], "tov": cur[c]["tov"], "fta": cur[c]["fta"],
-                           "opp_fga": cur[o]["fga"], "opp_oreb": cur[o]["oreb"], "opp_tov": cur[o]["tov"], "opp_fta": cur[o]["fta"]})
+            row = {"game": gc, "club": c, "stint": idx[c], "players": sorted(on[c]), "sec": sec, "pts": cur[c]["pts"], "opp_pts": cur[o]["pts"],
+                   "fga": cur[c]["fga"], "oreb": cur[c]["oreb"], "tov": cur[c]["tov"], "fta": cur[c]["fta"],
+                   "opp_fga": cur[o]["fga"], "opp_oreb": cur[o]["oreb"], "opp_tov": cur[o]["tov"], "opp_fta": cur[o]["fta"]}
+            stints.append(row | {"t0": t0, "margin0": score0[c] - score0[o]})
+            if clutch:
+                clutch_stints.append({**row, "sec": csec, "pts": ccur[c]["pts"], "opp_pts": ccur[o]["pts"],
+                                      "fga": ccur[c]["fga"], "oreb": ccur[c]["oreb"], "tov": ccur[c]["tov"], "fta": ccur[c]["fta"],
+                                      "opp_fga": ccur[o]["fga"], "opp_oreb": ccur[o]["oreb"], "opp_tov": ccur[o]["tov"], "opp_fta": ccur[o]["fta"]})
+                for p in on[c]:
+                    ln = line(c, p)
+                    ln["sec"] += csec
+                    ln["pm"] += ccur[c]["pts"] - ccur[o]["pts"]
             idx[c] += 1
             for p in on[c]:
                 secs[p] = secs.get(p, 0) + sec
-        sec = 0
-        for v in cur.values():
-            for k in v:
-                v[k] = 0
+        t0 += sec
+        score0 = dict(score)
+        sec = csec = 0
+        for d in (cur, ccur):
+            for v in d.values():
+                for k in v:
+                    v[k] = 0
+
+    def in_clutch():
+        return per >= 4 and clock <= CLUTCH_SEC and abs(score[home] - score[away]) <= CLUTCH_MARGIN
+
+    def clutch_part(p, hi, lo):
+        """Seconds of clutch time between hi and lo seconds remaining in period p, at the current margin."""
+        if p < 4 or abs(score[home] - score[away]) > CLUTCH_MARGIN:
+            return 0
+        return max(0, min(hi, CLUTCH_SEC) - max(lo, 0))
 
     def advance(to_per, to_clock):
         """Move the game clock forward to (period, seconds remaining), crediting the elapsed time to the current five."""
-        global per, clock, sec
+        global per, clock, sec, csec
         if to_per > per:                          # the rest of the old period, then full periods in between
             sec += clock
+            csec += clutch_part(per, clock, 0)
             for p in range(per + 1, to_per):
                 sec += PERIOD_SEC(p)
+                csec += clutch_part(p, PERIOD_SEC(p), 0)
             per, clock = to_per, PERIOD_SEC(to_per)
         if to_clock is not None and to_clock < clock:
             sec += clock - to_clock
+            csec += clutch_part(per, clock, to_clock)
             clock = to_clock
 
     for e in evs:
@@ -150,16 +192,27 @@ for gc, evs in by_game.items():
             continue
         if any(len(v) != 5 for v in on.values()) and pt in FGA | {"TO", "FTA", "FTM"}:
             problems.append(f"game {gc} seq {e['seq']}: {[len(v) for v in on.values()]} on court")
-        cur[club]["pts"] += POINTS.get(pt, 0)
-        if pt in FGA:
-            cur[club]["fga"] += 1
-        elif pt == "O":
-            cur[club]["oreb"] += 1
-        elif pt == "TO":
-            cur[club]["tov"] += 1
-        elif pt in ("FTA", "FTM"):
-            cur[club]["fta"] += 1
+        clutch = in_clutch()
+        for d in ((cur, ccur) if clutch else (cur,)):
+            d[club]["pts"] += POINTS.get(pt, 0)
+            if pt in FGA:
+                d[club]["fga"] += 1
+            elif pt == "O":
+                d[club]["oreb"] += 1
+            elif pt == "TO":
+                d[club]["tov"] += 1
+            elif pt in ("FTA", "FTM"):
+                d[club]["fta"] += 1
+        score[club] += POINTS.get(pt, 0)
+        if clutch and pl:
+            ln = line(club, pl)
+            ln["pts"] += POINTS.get(pt, 0)
+            k = {"2FGM": ("fgm2", "fga2"), "2FGA": ("fga2",), "3FGM": ("fgm3", "fga3"), "3FGA": ("fga3",), "FTM": ("ftm", "fta"), "FTA": ("fta",),
+                 "O": ("reb",), "D": ("reb",), "AS": ("ast",), "ST": ("stl",), "TO": ("tov",)}.get(pt, ())
+            for x in k:
+                ln[x] += 1
     flush()
+    clutch_players.extend(sorted(cpl.values(), key=lambda r: (r["club"], r["player"])))
     for (g, p), (c, m) in box_min.items():
         if g == gc:
             oncourt.append({"game": gc, "player": p, "club": c, "sec": secs.get(p, 0), "box_min": m})
@@ -169,7 +222,7 @@ for gc, evs in by_game.items():
         for o in off:
             problems.append(f"game {gc} {o['player']}: reconstructed {o['sec'] / 60:.1f} min, box {o['box_min']:.2f}")
         problems.append(f"game {gc}: left out of the lineup layer ({len(off)} player(s) more than {SKIP_MIN:.0f} minutes off the box score)")
-        del stints[first_stint:], oncourt[first_on:]
+        del stints[first_stint:], oncourt[first_on:], clutch_stints[first_cs:], clutch_players[first_cp:]
 
 bad = [o for o in oncourt if abs(o["sec"] / 60 - o["box_min"]) > 1.0]
 for o in bad[:10]:
@@ -180,12 +233,16 @@ def to_parquet(name, rs, schema):
     return write_parquet(con, W, name, rs, schema)
 
 
-n_st = to_parquet("stints", stints, [("game", "INTEGER"), ("club", "VARCHAR"), ("stint", "INTEGER"), ("players", "VARCHAR[]"), ("sec", "INTEGER"), ("pts", "INTEGER"), ("opp_pts", "INTEGER"),
-                                     ("fga", "INTEGER"), ("oreb", "INTEGER"), ("tov", "INTEGER"), ("fta", "INTEGER"), ("opp_fga", "INTEGER"), ("opp_oreb", "INTEGER"), ("opp_tov", "INTEGER"), ("opp_fta", "INTEGER")])
+ST_COLS = [("game", "INTEGER"), ("club", "VARCHAR"), ("stint", "INTEGER"), ("players", "VARCHAR[]"), ("sec", "INTEGER"), ("pts", "INTEGER"), ("opp_pts", "INTEGER"),
+           ("fga", "INTEGER"), ("oreb", "INTEGER"), ("tov", "INTEGER"), ("fta", "INTEGER"), ("opp_fga", "INTEGER"), ("opp_oreb", "INTEGER"), ("opp_tov", "INTEGER"), ("opp_fta", "INTEGER")]
+n_st = to_parquet("stints", stints, ST_COLS + [("t0", "INTEGER"), ("margin0", "INTEGER")])
+n_cs = to_parquet("clutch_stints", clutch_stints, ST_COLS)
+n_cp = to_parquet("clutch_players", clutch_players, [("game", "INTEGER"), ("player", "VARCHAR"), ("club", "VARCHAR"), ("sec", "INTEGER"), ("pm", "INTEGER")]
+                  + [(k, "INTEGER") for k in ("pts", "fgm2", "fga2", "fgm3", "fga3", "ftm", "fta", "reb", "ast", "stl", "tov")])
 n_on = to_parquet("oncourt", oncourt, [("game", "INTEGER"), ("player", "VARCHAR"), ("club", "VARCHAR"), ("sec", "INTEGER"), ("box_min", "DOUBLE")])
-add_to_manifest(W, SEASON, {"stints": n_st, "oncourt": n_on})
+add_to_manifest(W, SEASON, {"stints": n_st, "oncourt": n_on, "clutch_stints": n_cs, "clutch_players": n_cp})
 json.dump(skipped, open(os.path.join(W, "lineups_skipped.json"), "w"), indent=1)
 for p in problems[:20]:
     print("WARN", p)
-print(f"{SEASON}: {len(by_game)} games, {n_st} stints, {n_on} player-games; {len(bad)} player-games off the box score by more than a minute; "
+print(f"{SEASON}: {len(by_game)} games, {n_st} stints, {n_on} player-games, {len({s['game'] for s in clutch_stints})} games with clutch time; {len(bad)} player-games off the box score by more than a minute; "
       f"{len(skipped)} game(s) left out: {', '.join(str(g['game']) for g in skipped) or 'none'}")

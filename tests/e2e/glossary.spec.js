@@ -198,7 +198,7 @@ test('every visible stat label on every page opens a glossary entry', async ({pa
     ['lineups by game', 'tab:game', () => document.querySelectorAll('#ln-wrap tbody tr').length > 0],
     ['glossary', '#glossary', () => document.querySelectorAll('#gl [data-id]').length > 50],
   ];
-  const groups = ['scoring', 'rebounds', 'playmaking', 'shooting', 'efficiency', 'advanced'];
+  const groups = ['scoring', 'rebounds', 'playmaking', 'shooting', 'efficiency', 'advanced', 'clutch'];
   for (const g of groups) visits.push([`leaders ${g}`, `leaders:${g}`, () => document.querySelectorAll('#ld-wrap tbody tr').length > 0]);
   const bad = [], checked = [];
   for (const [name, where, probe] of visits) {
