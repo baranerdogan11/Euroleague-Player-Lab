@@ -29,8 +29,8 @@ test.describe('desktop', () => {
     }
     const mismatches = [];
     for (const club of Object.keys(vals)) {
-      await go(page, `#${club}`, () => document.querySelectorAll('#club .cb-tiles .st-tile').length === 4);
-      const tiles = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#club .cb-tiles .st-tile')].map(el => [el.dataset.k, {val: el.querySelector('.val').textContent.trim(), rank: el.querySelector('.note a').textContent.trim(), href: el.querySelector('.note a').getAttribute('href')}])));
+      await go(page, `#${club}`, () => document.querySelectorAll('#cb-rt .st-tile').length === 4);
+      const tiles = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#cb-rt .st-tile')].map(el => [el.dataset.k, {val: el.querySelector('.val').textContent.trim(), rank: el.querySelector('.note a').textContent.trim(), href: el.querySelector('.note a').getAttribute('href')}])));
       for (const k of KEYS) {
         if (tiles[k].val !== vals[club][k]) mismatches.push(`${club} ${k}: club page ${tiles[k].val} vs table ${vals[club][k]}`);
         if (parseInt(tiles[k].rank, 10) !== parseInt(ranks[club][k], 10)) mismatches.push(`${club} ${k} rank: club page ${tiles[k].rank} vs table ${ranks[club][k]}`);
@@ -40,8 +40,8 @@ test.describe('desktop', () => {
     expect(mismatches).toEqual([]);
     // a tile's rank opens the table on that rating, the club marked
     const club = Object.keys(vals)[0];
-    await go(page, `#${club}`, () => document.querySelectorAll('#club .cb-tiles .st-tile').length === 4);
-    await page.click('#club .cb-tiles .st-tile[data-k="drtg"] .note a');
+    await go(page, `#${club}`, () => document.querySelectorAll('#cb-rt .st-tile').length === 4);
+    await page.click('#cb-rt .st-tile[data-k="drtg"] .note a');
     await settled(page);
     await expect(page.locator('#st-rt')).toBeVisible();
     await expect(page.locator('#st-rt th.on')).toHaveAttribute('data-k', 'drtg');

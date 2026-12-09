@@ -1,10 +1,10 @@
 {
  "season": "E2026",
- "generated_at": "2026-12-09 15:24 UTC",
+ "generated_at": "2026-12-09 15:45 UTC",
  "pipeline": {
   "last": {
    "date": "2026-12-09",
-   "at": "2026-12-09T15:24:33Z",
+   "at": "2026-12-09T15:45:41Z",
    "ok": true,
    "games": 150,
    "shots": 19763,
@@ -665,7 +665,7 @@
    },
    {
     "date": "2026-12-09",
-    "at": "2026-12-09T15:24:33Z",
+    "at": "2026-12-09T15:45:41Z",
     "ok": true,
     "games": 150,
     "shots": 19763,
@@ -675,7 +675,7 @@
     "run_id": null
    }
   ],
-  "tests": 35,
+  "tests": 41,
   "warnings": [
    {
     "check": "roster_stints: no club has more than 22 active players (youth registrations are legitimate)",
