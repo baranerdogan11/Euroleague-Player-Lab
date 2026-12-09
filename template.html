@@ -218,7 +218,7 @@ h1 span span{display:block}
 .tile i.mid{color:var(--muted)}.tile i.low{color:#6f9dff}
 .band-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .band-foot .seg button{font-size:12px;padding:5px 12px}
-.role{display:grid;grid-template-columns:repeat(6,1fr)}
+.role{display:grid;grid-template-columns:repeat(7,1fr)}
 .role div{border-right:1px solid var(--line);position:relative;overflow:hidden;--p:0%}
 .role div:last-child{border-right:0}
 .role div::after{content:"";position:absolute;background:var(--club2)}
@@ -383,8 +383,8 @@ html[data-look="club"] .cmp-open{border-radius:0;font-family:var(--cond);font-we
 #cmp-table td.me{color:var(--ink);font-weight:700}
 #cmp-table td.win{color:var(--club2)}
 #cmp-b a{color:var(--club2);text-decoration:none}#cmp-b a:hover{text-decoration:underline}
-@media (max-width:1000px){.role{grid-template-columns:repeat(3,1fr)}.role div{border-bottom:1px solid var(--line)}.role div:nth-child(3n){border-right:0}.role div:nth-last-child(-n+3){border-bottom:0}}
-@media (max-width:760px){.role{grid-template-columns:repeat(2,1fr)}.role div:nth-child(3n){border-right:1px solid var(--line)}.role div:nth-child(2n){border-right:0}.role div:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.role div:nth-last-child(-n+2){border-bottom:0}}
+@media (max-width:1000px){.role{grid-template-columns:repeat(4,1fr)}.role div{border-bottom:1px solid var(--line)}.role div:nth-child(4n){border-right:0}.role div:nth-last-child(-n+3){border-bottom:0}}
+@media (max-width:760px){.role{grid-template-columns:repeat(2,1fr)}.role div:nth-child(4n){border-right:1px solid var(--line)}.role div:nth-child(2n){border-right:0}.role div:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.role div:nth-last-child(-n+1){border-bottom:0}.role div:last-child:nth-child(odd){grid-column:1/-1}}
 /* panels */
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
 #zones th,#timing th,#cltab th{letter-spacing:.08em;padding:8px 6px}#zones td,#timing td,#cltab td{padding:8px 6px}
@@ -1567,6 +1567,21 @@ html[data-look="club"] .cv-game .medal{width:30px;height:30px;border-width:2px}h
 html[data-look="club"] .gs-rd h3{display:flex;align-items:center;gap:8px}
 html[data-look="club"] .gs-rd h3::before{content:"";width:4px;height:16px;background:var(--gc)}
 #games .cv-games{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.gs-wild{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 26px}
+.gs-wl{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--gc)}
+.gs-wl h3{margin:0;padding:12px 14px 10px;font-family:var(--cond);font-weight:var(--cond-w,400);font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.gs-wl ol{list-style:none;margin:0;padding:0}
+html[data-look] a.gs-w{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+html[data-look] a.gs-w:hover{background:var(--panel2)}
+.gs-w>i{font-style:normal;font-family:var(--cond);font-size:18px;color:var(--muted);text-align:center}
+.gs-w .sc{display:grid;gap:2px;min-width:0}
+.gs-w .ln{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;font-size:14px;font-weight:500}
+.gs-w .ln img{flex:none;width:20px;height:20px;object-fit:contain}
+.gs-w .ln b{font-weight:500;overflow:hidden;text-overflow:ellipsis}.gs-w .ln b.w{font-weight:800}
+.gs-w .ln .dash{flex:none;color:var(--muted)}
+.gs-w small{color:var(--muted);font-size:12px}.gs-w small em{font-style:normal;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.gs-w .v{font-family:var(--cond);font-weight:var(--cond-w,400);font-size:24px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+@media (max-width:760px){.gs-wild{grid-template-columns:1fr;gap:12px}}
 html[data-look="club"] #games .cv-game{border-radius:0;border-bottom-color:var(--gc)}
 #games .cv-game .rd{font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 #games .cv-game .tm.me b{text-decoration:underline;text-decoration-color:var(--gc);text-decoration-thickness:2px;text-underline-offset:4px}
@@ -2374,8 +2389,9 @@ function renderRole(){
   const posN = t(LANG === 'tr' ? d.pos_group || 'player' : d.pos_group ? d.pos_group + 's' : 'players'), lowPos = s => s.toLocaleLowerCase(LOCALE());   // these follow a count: Turkish keeps the singular (80 forvet)
   const items = [['usg', t('Usage'), r.usg, '%', t('share of team possessions he ends with a shot, free throws or a turnover while on court')], ['ts', t('True shooting'), ts != null ? (100 * ts).toFixed(1) : null, '%', `${t('points per shooting possession, halved so 50% is a coin flip; free throws count 0.44 of a possession, so a perfect night can pass 100%')}${(tot.fga2 + tot.fga3 + 0.44 * tot.fta) < MIN_ATT ? ' · ' + t('small sample') : ''}`],
     ['ast_pct', t('Assist rate'), r.ast_pct, '%', t('share of teammate field goals he assisted while on court')], ['rapm', 'RAPM', row ? null : r.rapm ?? null, '', row ? t('season-long only') : r.rapm != null ? t('regularized adjusted plus-minus: points per 100 possessions he adds to his team, net of the nine others on the floor ({o} offence, {d} defence, {n} possessions)', {o: (r.rapm_o > 0 ? '+' : '') + r.rapm_o, d: (r.rapm_d > 0 ? '+' : '') + r.rapm_d, n: r.rapm_poss}) : t('regularized adjusted plus-minus')],
+    ['wpa', t('Wins added'), r.wpa == null ? null : (r.wpa > 0 ? '+' : '') + rnd(r.wpa, 2).toLocaleString(LOCALE(), {minimumFractionDigits: 2, maximumFractionDigits: 2}), '', row ? t('change in his club’s win chance on the plays he finished in this game') : t('change in his club’s win chance on every play he finished, summed over the season')],
     ['reb_pct', t('Rebound rate'), r.reb_pct, '%', t('share of available rebounds he took while on court')], ['plusminus', row ? '+/-' : t('+/- per game'), row ? (row[15] ?? null) : tot.gp ? Math.round(10 * (tot.plusminus || 0) / tot.gp) / 10 : null, '', row ? t('team score margin while he was on court in this game') : t('team score margin while he was on court, per game ({pm} over {n} games)', {pm: ((tot.plusminus || 0) >= 0 ? '+' : '') + (tot.plusminus || 0), n: tot.gp})]];
-  el.innerHTML = items.map(([k, l, v, u, tip]) => { const few = k === 'ts' && (tot.fga2 + tot.fga3 + 0.44 * tot.fta) < MIN_ATT; return `<div class="${few ? 'small' : ''}" style="--p:${pp[k] ?? 0}%" data-def-box data-tip="${tip}${pp[k] != null ? ` · ${t('{ord} percentile among {n} {pos}', {ord: ord(pp[k]), n: d.pos_n, pos: lowPos(posN)})}` : ''}"><b>${v == null ? '–' : ((k === 'plusminus' || k === 'rapm') && v > 0 ? '+' : '') + v}${v == null ? '' : u}</b><span${def(({usg: 'usg', ts: 'ts', ast_pct: 'astp', rapm: 'rapm', reb_pct: 'rebp', plusminus: 'pm'})[k] + (pp[k] != null ? ' prank' : ''))}>${l}</span>${pp[k] != null && pp[k] >= 50 ? `<small class="rk">${t('top {p}%', {p: Math.max(1, Math.round(100 - pp[k]))})}</small>` : ''}</div>`; }).join('');
+  el.innerHTML = items.map(([k, l, v, u, tip]) => { const few = k === 'ts' && (tot.fga2 + tot.fga3 + 0.44 * tot.fta) < MIN_ATT; return `<div class="${few ? 'small' : ''}" style="--p:${pp[k] ?? 0}%" data-def-box data-tip="${tip}${pp[k] != null ? ` · ${t('{ord} percentile among {n} {pos}', {ord: ord(pp[k]), n: d.pos_n, pos: lowPos(posN)})}` : ''}"><b>${v == null ? '–' : ((k === 'plusminus' || k === 'rapm') && v > 0 ? '+' : '') + v}${v == null ? '' : u}</b><span${def(({usg: 'usg', ts: 'ts', ast_pct: 'astp', rapm: 'rapm', wpa: 'wpa', reb_pct: 'rebp', plusminus: 'pm'})[k] + (pp[k] != null ? ' prank' : ''))}>${l}</span>${pp[k] != null && pp[k] >= 50 ? `<small class="rk">${t('top {p}%', {p: Math.max(1, Math.round(100 - pp[k]))})}</small>` : ''}</div>`; }).join('');
   $('#role-legend').textContent = row ? `${t('Role')} · ${t('this game only')} · ${row[1]} ${t('minutes')}` : d.pct_pos ? `${t('Role')} · ${t('underline: rank among {n} {pos} (3+ games, 10+ min), longer is better', {n: d.pos_n, pos: lowPos(posN)})}` : '';
   $('#role-foot').hidden = true;
 }
@@ -3037,6 +3053,7 @@ const GLOSS = /** @type {[string, string[][]][]} */ ([
     ['asttov', 'AST/TOV', 'Assists per turnover', 'Assists for every turnover.', 'AST ÷ TOV'],
     ['rapm', 'RAPM', 'Regularized adjusted plus-minus', 'Points per 100 possessions the player adds to his club’s margin against an average player with the other nine on the court held fixed: a ridge regression on every stint of the season, weighted by possessions, its penalty chosen by cross-validation over games; no value under 20 possessions.', 'O-RAPM + D-RAPM'],
     ['rapmo', 'O-RAPM', 'Offensive RAPM', 'The attacking half of RAPM: points per 100 possessions the player adds to his club’s scoring.', ''],
+    ['wpa', 'WPA', 'Wins added', 'The change in his club’s chance of winning on every play he finished, summed over the season: a make or a turnover is all his; a defensive rebound takes half the swing from the shooter who missed, a steal half from the player who lost the ball.', 'Σ (win chance after the play − before)'],
     ['rapmd', 'D-RAPM', 'Defensive RAPM', 'The defending half of RAPM: points per 100 possessions he takes off the opponent’s scoring, so higher is better.', ''],
     ['onoff40', '', 'On / off per 40', 'The club’s margin per 40 minutes with the player on the court less its margin with him off it, pulled toward zero until he has played many minutes.', '(on margin × 40 ÷ on MIN − off margin × 40 ÷ off MIN) × on MIN ÷ (on MIN + 1500)'],
     ['prank', '', 'Percentile', 'The bar under a figure is its rank among rotation players (3+ games, 10+ minutes a game), longer is better and turnovers are inverted: the counting stats against every such player, the role figures against his position.', ''],
@@ -3081,6 +3098,8 @@ const GLOSS = /** @type {[string, string[][]][]} */ ([
   ]],
   ['Games', [
     ['wp', '', 'Win probability', 'The home club’s chance of winning at each moment, from a model fitted on last season’s play-by-play that weighs the margin, the time left, the home court, both clubs’ average margins so far this season and who has the ball.', ''],
+    ['swing', 'Swing', 'Swing', 'How far the win probability line travelled over the game, in whole games: a one-sided game stays under 1, a seesaw passes 5.', 'Σ |change in win probability| ÷ 100%'],
+    ['wlow', '', 'Winner’s low', 'The lowest chance of winning the eventual winner had at any moment of the game.', 'min (winner’s win probability)'],
   ]],
   ['Clutch', [
     ['clutch', '', 'Clutch time', 'Last five minutes of the fourth quarter or an overtime, margin five or less. A play counts if the game was in clutch time just before it.', 'Q4/OT, ≤ 5:00 left, margin ≤ 5'],
@@ -3119,7 +3138,7 @@ const CMP_DEF = {'Minutes a game': 'min avg', 'Points per 40': 'pts avg', Usage:
   'Rebounds per 40': 'reb avg', 'Rebound rate': 'rebp', 'Rim FG%': 'rimfg', 'Share of shots from three': 'three', 'Shot quality': 'quality', 'Shooting skill per 100': 'skill', 'On / off per 40': 'onoff40', 'PIR per 40': 'pir avg'};
 const LEAD_DEF = {gp: 'gp', min: 'min', pts: 'pts qual', reb: 'reb qual', oreb: 'oreb qual', dreb: 'dreb qual', ast: 'ast qual', tov: 'tov qual', stl: 'stl qual', blk: 'blk qual', pir: 'pir qual', pm: 'pm qual',
   fga3: 'fga3 qual', fg2: 'fg2 ma qual', fg3: 'fg3 ma qual', ft: 'ft ma qual', fg2p: 'fg2p q2p', fg3p: 'fg3p q3p', ftp: 'ftp qft', ts: 'ts qual qts', usg: 'usg qual', ast_pct: 'astp qual', tov_pct: 'tovp qual',
-  reb_pct: 'rebp qual', ast_tov: 'asttov qual', rapm: 'rapm qual', rapm_o: 'rapmo qual', rapm_d: 'rapmd qual', pax: 'pax qual',
+  reb_pct: 'rebp qual', ast_tov: 'asttov qual', rapm: 'rapm qual', rapm_o: 'rapmo qual', rapm_d: 'rapmd qual', pax: 'pax qual', wpa: 'wpa qual',
   c_min: 'clmin clutch', c_pts: 'clpts clutch', c_fg: 'clfg clutch', c_fgp: 'clfgp clutch', c_ft: 'clft clutch', c_pm: 'clpm clutch'};
 const GAME_DEF = {'Field goals': 'fg fgp', '2 pointers': 'fg2 fg2p', '3 pointers': 'fg3 fg3p', 'Free throws': 'ft ftp', 'xFG%': 'xfg', Rebounds: 'reb', 'Offensive rebounds': 'oreb', Assists: 'ast', Steals: 'stl', Blocks: 'blk', Turnovers: 'tov', PIR: 'pir', Points: 'pts'};
 
@@ -3573,7 +3592,7 @@ const LEAD = (() => {
   const st = {group: 'scoring', mode: 'pg', pos: 'all', min: 0, club: 'all', q: '', qual: false, sort: 'pts', dir: -1};
   let D = null, loading = null;
   const GROUPS = {scoring: ['pts', 'fg2', 'fg2p', 'fg3', 'fg3p', 'ft', 'ftp', 'ts'], rebounds: ['reb', 'oreb', 'dreb', 'reb_pct'], playmaking: ['ast', 'tov', 'ast_tov', 'ast_pct', 'tov_pct'],
-                  shooting: ['fga3', 'fg3p', 'fg2p', 'ftp', 'ts'], efficiency: ['pir', 'pm', 'stl', 'blk', 'usg'], advanced: ['rapm', 'rapm_o', 'rapm_d', 'pax', 'ts', 'usg'],
+                  shooting: ['fga3', 'fg3p', 'fg2p', 'ftp', 'ts'], efficiency: ['pir', 'pm', 'stl', 'blk', 'usg'], advanced: ['rapm', 'rapm_o', 'rapm_d', 'wpa', 'pax', 'ts', 'usg'],
                   clutch: ['c_pts', 'c_min', 'c_fg', 'c_fgp', 'c_ft', 'c_pm']};
   const COLS = {gp: {l: 'GP', k: 'gp'}, min: {l: 'MIN', k: 'min'},
     pts: {l: 'PTS', k: 'count'}, reb: {l: 'REB', k: 'count'}, oreb: {l: 'OREB', k: 'count'}, dreb: {l: 'DREB', k: 'count'}, ast: {l: 'AST', k: 'count'}, tov: {l: 'TOV', k: 'count', inv: true},
@@ -3581,15 +3600,15 @@ const LEAD = (() => {
     fg2: {l: '2PM-A', k: 'ma', m: 'fgm2', a: 'fga2'}, fg3: {l: '3PM-A', k: 'ma', m: 'fgm3', a: 'fga3'}, ft: {l: 'FTM-A', k: 'ma', m: 'ftm', a: 'fta'},
     fg2p: {l: '2P%', k: 'pct', m: 'fgm2', a: 'fga2', min: () => 15}, fg3p: {l: '3P%', k: 'pct', m: 'fgm3', a: 'fga3', min: () => D.min_3pa || 15}, ftp: {l: 'FT%', k: 'pct', m: 'ftm', a: 'fta', min: () => 10}, ts: {l: 'TS%', k: 'ts'},
     usg: {l: 'USG%', k: 'rate'}, ast_pct: {l: 'AST%', k: 'rate'}, tov_pct: {l: 'TOV%', k: 'rate', inv: true}, reb_pct: {l: 'REB%', k: 'rate'}, ast_tov: {l: 'AST/TOV', k: 'ratio'},
-    rapm: {l: 'RAPM', k: 'rate', plus: true}, rapm_o: {l: 'O-RAPM', k: 'rate', plus: true}, rapm_d: {l: 'D-RAPM', k: 'rate', plus: true}, pax: {l: 'PTS vs xFG', k: 'count', plus: true, d: 1},
+    rapm: {l: 'RAPM', k: 'rate', plus: true}, rapm_o: {l: 'O-RAPM', k: 'rate', plus: true}, rapm_d: {l: 'D-RAPM', k: 'rate', plus: true}, pax: {l: 'PTS vs xFG', k: 'count', plus: true, d: 1}, wpa: {l: 'WPA', k: 'count', plus: true, d: 2},
     // clutch time, season totals whatever the mode (lineups.py via build.py's leaders.json "cl")
     c_min: {l: 'CL MIN', k: 'cl', d: 1}, c_pts: {l: 'CL PTS', k: 'cl'}, c_fg: {l: 'CL FGM-A', k: 'clma', m: 'c_fgm', a: 'c_fga'}, c_fgp: {l: 'CL FG%', k: 'pct', m: 'c_fgm', a: 'c_fga', min: () => 10},
     c_ft: {l: 'CL FTM-A', k: 'clma', m: 'c_ftm', a: 'c_fta'}, c_pm: {l: 'CL +/-', k: 'cl', plus: true}};
   // the four basic boards, or with the Advanced group on, its own four; `m` is the mode a board reads and switches the table to
   const BOARDS = [{k: 'pts', t: 'Points per game', g: 'scoring', m: 'pg'}, {k: 'reb', t: 'Rebounds per game', g: 'rebounds', m: 'pg'}, {k: 'ast', t: 'Assists per game', g: 'playmaking', m: 'pg'}, {k: 'fg3p', t: '3-point percentage', g: 'shooting'}];
-  const ADV_BOARDS = [{k: 'rapm', t: 'RAPM', g: 'advanced'}, {k: 'pax', t: 'Points above xFG', g: 'advanced', m: 'tot'}, {k: 'ts', t: 'True shooting', g: 'advanced'}, {k: 'usg', t: 'Usage rate', g: 'advanced'}];
+  const ADV_BOARDS = [{k: 'rapm', t: 'RAPM', g: 'advanced'}, {k: 'pax', t: 'Points above xFG', g: 'advanced', m: 'tot'}, {k: 'wpa', t: 'Wins added', g: 'advanced', m: 'tot'}, {k: 'ts', t: 'True shooting', g: 'advanced'}];
   const CL_BOARDS = [{k: 'c_pts', t: 'Clutch points', g: 'clutch'}, {k: 'c_pm', t: 'Clutch plus-minus', g: 'clutch'}, {k: 'c_fgp', t: 'Clutch FG%', g: 'clutch'}, {k: 'c_min', t: 'Clutch minutes', g: 'clutch'}];
-  const BOARD_DEF = {pts: 'pts qual', reb: 'reb qual', ast: 'ast qual', fg3p: 'fg3p q3p', rapm: 'rapm qual', pax: 'pax', ts: 'ts qual qts', usg: 'usg qual', c_pts: 'clpts clutch', c_pm: 'clpm clutch', c_fgp: 'clfgp clutch', c_min: 'clmin clutch'};
+  const BOARD_DEF = {pts: 'pts qual', reb: 'reb qual', ast: 'ast qual', fg3p: 'fg3p q3p', rapm: 'rapm qual', pax: 'pax', wpa: 'wpa', ts: 'ts qual qts', usg: 'usg qual', c_pts: 'clpts clutch', c_pm: 'clpm clutch', c_fgp: 'clfgp clutch', c_min: 'clmin clutch'};
   const num = (v, d = 1, plus) => v == null ? '–' : `${plus && v > 0 ? '+' : ''}${rnd(+v, d).toLocaleString(LOCALE(), {maximumFractionDigits: d, minimumFractionDigits: d})}`;
   const scale = r => st.mode === 'tot' ? 1 : st.mode === 'p40' ? (r.min ? 40 / r.min : 0) : 1 / r.gp;
   const dec = () => st.mode === 'tot' ? 0 : 1;
@@ -3625,9 +3644,9 @@ const LEAD = (() => {
   function boards(){
     const me = state.data && player() ? player().pid : null;
     // every board takes the table's qualifiers (the 3-point board its attempt gate) and prints its value as the table does
-    const val = {fg3p: r => r.fgm3 / r.fga3, ts: r => { const d = 2 * (r.fga2 + r.fga3 + 0.44 * r.fta); return d ? r.pts / d : null; }, rapm: r => r.rapm, usg: r => r.usg, pax: r => r.pax,
+    const val = {fg3p: r => r.fgm3 / r.fga3, ts: r => { const d = 2 * (r.fga2 + r.fga3 + 0.44 * r.fta); return d ? r.pts / d : null; }, rapm: r => r.rapm, usg: r => r.usg, pax: r => r.pax, wpa: r => r.wpa,
       c_pts: r => r.c_pts, c_pm: r => r.c_pm, c_fgp: r => r.c_fgm / r.c_fga, c_min: r => r.c_min};
-    const txt = {fg3p: v => num(100 * v), ts: v => num(100 * v), rapm: v => num(v, 1, true), pax: v => num(v, 1, true), c_pts: v => num(v, 0), c_pm: v => num(v, 0, true), c_fgp: v => num(100 * v), c_min: v => num(v)};
+    const txt = {fg3p: v => num(100 * v), ts: v => num(100 * v), rapm: v => num(v, 1, true), pax: v => num(v, 1, true), wpa: v => num(v, 2, true), c_pts: v => num(v, 0), c_pm: v => num(v, 0, true), c_fgp: v => num(100 * v), c_min: v => num(v)};
     return (st.group === 'advanced' ? ADV_BOARDS : st.group === 'clutch' ? CL_BOARDS : BOARDS).map(b => {
       const pool = D.rows.filter(r => b.g === 'clutch' ? cell(r, b.k).q : b.k === 'fg3p' ? r.fga3 >= (D.min_3pa || 15) : b.k === 'ts' ? cell(r, 'ts').q && !!r.q : r.q);
       const top = pool.map(r => ({r, v: (val[b.k] || (x => x[b.k] / x.gp))(r)})).filter(x => x.v != null).sort((a, c) => (c.v - a.v) || (c.r.gp - a.r.gp)).slice(0, 5);
@@ -3698,13 +3717,26 @@ const GAMES = (() => {
     options();
     const G = (META.games || []).filter(g => (!st.club || g[3] === st.club || g[4] === st.club) && (!st.round || g[1] === +st.round));
     if (!G.length) { $('#gs-list').innerHTML = `<p class="ln-empty">${t('No games yet')}</p>`; return; }
-    const by = new Map();
+    const by = new Map(), W = wild(G);
     for (const g of G) { if (!by.has(g[1])) by.set(g[1], []); by.get(g[1]).push(g); }
     // one club: its games in one grid, the round and date on each card; otherwise a block per round
-    if (st.club) { $('#gs-list').innerHTML = `<div class="cv-games">${G.map(g => gameCard(g[0], g[3], g[4], g[5], g[6], g.slice(7), st.club, `${t('Round {n}', {n: g[1]})} · ${day(g[2])}`)).join('')}</div>`; return; }
-    $('#gs-list').innerHTML = [...by].map(([r, gs]) => { const ds = gs.map(g => g[2]).sort(), a = ds[0], b = ds[ds.length - 1];
+    if (st.club) { $('#gs-list').innerHTML = W + `<div class="cv-games">${G.map(g => gameCard(g[0], g[3], g[4], g[5], g[6], g.slice(7), st.club, `${t('Round {n}', {n: g[1]})} · ${day(g[2])}`)).join('')}</div>`; return; }
+    $('#gs-list').innerHTML = W + [...by].map(([r, gs]) => { const ds = gs.map(g => g[2]).sort(), a = ds[0], b = ds[ds.length - 1];
       return `<div class="gs-rd"><h3>${t('Round {n}', {n: r})}</h3><span>${a === b ? day(a) : `${day(a)} – ${day(b)}`} · ${plural(gs.length, '{n} game', '{n} games')}</span></div>`
         + `<div class="cv-games">${gs.map(g => gameCard(g[0], g[3], g[4], g[5], g[6], g.slice(7))).join('')}</div>`; }).join('');
+  }
+  // the season in win probability: the games whose line travelled furthest (swing, g[16]) and the winners who came back from
+  // the lowest chance (g[12]), five each, for the club picked or the whole league; a single round has no season list
+  function wild(G){
+    const S = G.filter(g => g[16] != null);
+    if (st.round || S.length < 3) return '';
+    const crest = c => { const k = CLUBS[c] || {}; return `<img src="${k.logo || ''}" alt="" width="20" height="20" loading="lazy">`; };
+    const side = (g, c, w) => `<b lang="en"${w ? ' class="w"' : ''}>${shortName(c)}</b>`;
+    const row = (g, i, val) => `<li><a class="gs-w" href="#game/${g[0]}" aria-label="${shortName(g[3])} ${g[5]}, ${shortName(g[4])} ${g[6]}"><i>${i + 1}</i><span class="sc"><span class="ln">${crest(g[3])}${side(g, g[3], g[5] > g[6])}<span class="dash">–</span>${side(g, g[4], g[6] > g[5])}${crest(g[4])}</span><small><em>${g[5]}–${g[6]}</em> · ${t('Round {n}', {n: g[1]})} · ${day(g[2])}</small></span><b class="v">${val}</b></a></li>`;
+    const list = (id, label, ids, gs, val) => `<section class="gs-wl" id="${id}"><h3><span${def(ids)}>${t(label)}</span></h3><ol>${gs.slice(0, 5).map((g, i) => row(g, i, val(g))).join('')}</ol></section>`;
+    const swing = [...S].sort((a, b) => b[16] - a[16] || b[0] - a[0]);
+    const back = S.filter(g => g[12] != null).sort((a, b) => a[12] - b[12] || b[16] - a[16] || b[0] - a[0]);
+    return `<div class="gs-wild">${list('gs-swing', 'Wildest games', 'swing', swing, g => f1(g[16]))}${list('gs-back', 'Biggest comebacks', 'wlow', back, g => g[12] < 1 ? t('<1%') : t('{p}%', {p: g[12]}))}</div>`;
   }
   $('#gs-club').addEventListener('change', e => { st.club = e.target.value; render(); });
   $('#gs-round').addEventListener('change', e => { st.round = e.target.value; render(); });

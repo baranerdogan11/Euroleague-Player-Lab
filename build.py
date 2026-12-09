@@ -234,6 +234,9 @@ summary = []
 # regularized adjusted plus-minus from the reconstructed stints (rapm.py): one season-long fit, by player across clubs
 RAPM = rapm.fit(con, os.path.join(W, "stints.parquet"))
 RAPM_P = RAPM["players"] if RAPM else {}
+# wins added (winprob.py): the jump in his club's win chance on every play he finished, summed over the games with a chart
+WP_MODEL = winprob.load()
+WPA, WPA_G = winprob.season_wins(con, W, WP_MODEL["coef"]) if WP_MODEL else ({}, {})
 collected = {}
 # Euroleague career as spells: consecutive seasons at one club fold into "from-to", most recent first; club names are the
 # current short name where the club is in the league today, else the name the feed used that season
@@ -326,8 +329,11 @@ for c in clubs:
         role = role_metrics(lines)
         if role and (rp := RAPM_P.get(r["player"])):
             role.update({"rapm": rp["t"], "rapm_o": rp["o"], "rapm_d": rp["d"], "rapm_poss": rp["poss"]})
+        if role and r["player"] in WPA:
+            role["wpa"] = round(WPA[r["player"]], 2)
         # the same shares for each game on its own, in log order, so the stats band can show a single game
-        role_g = [{k: m[k] for k in ("usg", "ast_pct", "tov_pct", "reb_pct")} if (m := role_metrics([b])) else None for b in lines]
+        wg = WPA_G.get(r["player"], {})
+        role_g = [{**{k: m[k] for k in ("usg", "ast_pct", "tov_pct", "reb_pct")}, "wpa": round(wg[b["game"]], 2) if b["game"] in wg else None} if (m := role_metrics([b])) else None for b in lines]
         games = [{"code": b["game"], "round": b["round"], "date": str(b["date"]), "home": b["home"], "away": b["away"], "hs": b["home_score"], "as": b["away_score"], "phase": b["phase"], "own": b["club"],
                   "poss": game_poss(b["game"])} for b in lines]
         players.append({"pid": "P" + r["player"], "name": r["name"], "dorsal": r["dorsal"], "position": r["position"], "height": r["height_cm"], "weight": r["weight_kg"], "career": career_of(r["player"], code), "career_src": "wikipedia" if r["player"] in WIKI else "euroleague",
@@ -348,7 +354,7 @@ def per_game(tot, per40=False):
             "ft": tot["ftm"] / tot["fta"] if tot["fta"] >= 10 else None, "ts": tot["pts"] / (2 * (fga + 0.44 * tot["fta"])) if fga else None}
 eligible = lambda tot: tot["gp"] >= 3 and tot["min"] / tot["gp"] >= 10
 pools = {False: [], True: []}
-ROLE_KEYS = ("usg", "ast_pct", "tov_pct", "reb_pct", "fg3_rate", "ft_rate", "onoff_shrunk", "rapm")
+ROLE_KEYS = ("usg", "ast_pct", "tov_pct", "reb_pct", "fg3_rate", "ft_rate", "onoff_shrunk", "rapm", "wpa")
 def full_rates(cur, per40=False):
     d = per_game(cur["tot"], per40)
     d.update({k: (cur["role"] or {}).get(k) for k in ROLE_KEYS})
@@ -881,7 +887,7 @@ def games_json():
                          group by 1, 2 order by 1, 2"""):
             quarters.setdefault(r["game"], []).append(r)
     # win probability (winprob.py): the play-by-play of each game, and each club's form from its earlier games this season
-    WP = winprob.load()
+    WP = WP_MODEL
     wp_events = {}
     if os.path.exists(ev_path):
         for r in rows("select game, seq, period, club, playtype, clock_sec, score_home, score_away from events order by game, seq"):
@@ -935,15 +941,16 @@ def games_json():
                 print(f"game {code}: play-by-play margin does not end on the final score; win probability left out")
         # the shape of the game for the cover's headlines: overtime, the winner's lowest win chance (%), the biggest lead each
         # side held (winner, loser) and how often the lead changed hands; None where the play-by-play does not end on the final
-        story[code] = [int(len(q) > 4), None, None, None, None]
+        story[code] = [int(len(q) > 4), None, None, None, None, None]
         if wp:
             story[code][1] = round(min(v if g["home_score"] > g["away_score"] else 1000 - v for v in wp["v"]) / 10)
+            story[code][5] = round(winprob.excitement(wp["v"]), 1)
         S = winprob.states(wp_events[code], g["home"], g["away"]) if wp_events.get(code) else None
         if S and S[-1][3] == g["home_score"] - g["away_score"]:
             sign = 1 if g["home_score"] > g["away_score"] else -1
             ms = [s[3] * sign for s in S]
             leads = [m for m in ms if m]
-            story[code][2:] = [max([0, *ms]), max([0, *(-m for m in ms)]), sum(1 for a, b in zip(leads, leads[1:]) if (a > 0) != (b > 0))]
+            story[code][2:5] = [max([0, *ms]), max([0, *(-m for m in ms)]), sum(1 for a, b in zip(leads, leads[1:]) if (a > 0) != (b > 0))]
         # three standout lines: PIR, the league's own efficiency figure, then points
         top = sorted((b for b in lines if b["minutes"]), key=lambda b: (-b["pir"], -b["pts"], b["name"]))[:3]
         line = lambda b: ["P" + b["player"], b["name"], b["club"], b["pts"], b["reb"], b["ast"], b["pir"], page_club.get(b["player"]), photo(b["player"])]
@@ -961,7 +968,7 @@ def games_json():
     day = [g for g in played if g["date"] == last_date]
     # every played game for the cover's Games section, newest first, kept compact because it rides in the page:
     # [game, round, date, home, away, home score, away score, best line's name, points, PIR, photo,
-    #  overtime, winner's lowest win chance %, winner's biggest lead, loser's biggest lead, lead changes]; the best line is the winner's
+    #  overtime, winner's lowest win chance %, winner's biggest lead, loser's biggest lead, lead changes, swing]; the best line is the winner's
     best = lambda code: (lambda b: [b[1], b[3], b[6], b[8]] if b else [None] * 4)(stars[code])
     every = [[g["game"], g["round"], g["date"], g["home"], g["away"], g["home_score"], g["away_score"], *best(g["game"]), *story[g["game"]]] for g in reversed(played)]
     todo = rows("select game, round, cast(date as varchar) as date, home, away from games where not played order by round, date, game")
@@ -990,7 +997,7 @@ def leaders_json():
             out_rows.append({"pid": p["pid"], "c": code, "name": p["name"], "d": p["dorsal"], "pos": p["cur"]["pos_group"], "gp": t["gp"], "gs": t["starts"], "min": t["min"],
                              **{k: t[k] for k in ("pts", "reb", "oreb", "dreb", "ast", "stl", "blk", "tov", "pir", "fgm2", "fga2", "fgm3", "fga3", "ftm", "fta", "pf")}, "pm": t["plusminus"],
                              "usg": role.get("usg"), "ast_pct": role.get("ast_pct"), "tov_pct": role.get("tov_pct"), "reb_pct": role.get("reb_pct"),
-                             "rapm": role.get("rapm"), "rapm_o": role.get("rapm_o"), "rapm_d": role.get("rapm_d"), "pax": round(xf["pts"] - xf["xpts"], 2) if xf else None,
+                             "rapm": role.get("rapm"), "rapm_o": role.get("rapm_o"), "rapm_d": role.get("rapm_d"), "wpa": role.get("wpa"), "pax": round(xf["pts"] - xf["xpts"], 2) if xf else None,
                              "q": int(t["gp"] >= need and t["min"] / t["gp"] >= LB_MPG),
                              **({"cl": [cl[k] for k in ("g", "sec") + CLUTCH_KEYS]} if (cl := p["cur"].get("clutch")) else {})})
     out = {"season": SEASON, "built": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"), "rounds": rounds, "min_gp": L.get("min_gp"), "min_mpg": L.get("min_mpg", LB_MPG),

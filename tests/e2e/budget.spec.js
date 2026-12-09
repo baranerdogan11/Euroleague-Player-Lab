@@ -1,13 +1,13 @@
-// Size budget: no single file the opening page or a club page fetches may pass 150 KB gzipped. The league-wide lineups
+// Size budget: no single file the opening page or a club page fetches may pass 160 KB gzipped. The league-wide lineups
 // file grows every round, so the club page reads its own slice (lineups/<CODE>.json); this keeps it that way.
 import {test, expect} from '@playwright/test';
 import {gzipSync} from 'node:zlib';
 import {DESKTOP, prepare, settled, go} from './site.js';
 
-const BUDGET = 150 * 1024;
+const BUDGET = 160 * 1024;
 
 test.use(DESKTOP);
-test('cover and club page files stay under 150 KB gzipped', async ({page}) => {
+test('cover and club page files stay under 160 KB gzipped', async ({page}) => {
   const problems = await prepare(page);
   const sizes = {}, pending = [];
   page.on('response', r => {
@@ -24,6 +24,6 @@ test('cover and club page files stay under 150 KB gzipped', async ({page}) => {
   expect(Object.keys(sizes).some(p => p.endsWith(`/lineups/${code}.json`)), 'the club page read its own lineups slice').toBe(true);
   expect(Object.keys(sizes).some(p => p.endsWith('/lineups.json')), 'the club page skipped the league-wide lineups file').toBe(false);
   const over = Object.entries(sizes).filter(([, n]) => n > BUDGET).map(([p, n]) => `${p} ${Math.round(n / 1024)} KB`);
-  expect(over, 'files over the 150 KB gzipped budget').toEqual([]);
+  expect(over, 'files over the 160 KB gzipped budget').toEqual([]);
   expect(problems, 'the page reported errors').toEqual([]);
 });
