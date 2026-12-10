@@ -188,7 +188,7 @@ PALETTES = {"IST": ("#002D74", "#00A7E1"),   # Anadolu Efes: navy and light blue
 DEFAULT_PALETTE = ("#1F2B47", "#F26F21")
 
 # ---- team and opponent totals per game (both sides of every box score), for usage, rebound shares, on/off and pace
-TG = {(t["game"], t["club"]): t for t in rows("""select game, club, sum(minutes) tmin, sum(fga2 + fga3) tfga, sum(fta) tfta, sum(tov) ttov, sum(fgm2 + fgm3) tfgm, sum(oreb) toreb, sum(dreb) tdreb,
+TG = {(t["game"], t["club"]): t for t in rows("""select game, club, sum(minutes) tmin, sum(fga2 + fga3) tfga, sum(fta) tfta, sum(tov) ttov, sum(fgm2 + fgm3) tfgm, sum(fgm3) tfgm3, sum(ftm) tftm, sum(oreb) toreb, sum(dreb) tdreb,
                                                             sum(pts) tpts, sum(ast) tast from box group by game, club""")}
 GAME_CLUBS = {g["game"]: (g["home"], g["away"]) for g in rows("select game, home, away from games")}
 def opp_of(game, club):
@@ -763,16 +763,31 @@ def leaderboards():
     return out, rank_of
 
 
+FF_SUMS = ("tfga", "tfgm", "tfgm3", "tfta", "tftm", "ttov", "toreb", "tdreb")
+def four_factors(t, o):
+    """Dean Oliver's four factors from season (or game) box totals, offence then defence, each a percentage to one decimal:
+    eFG%, TOV%, OREB%, FT/FGA for the club, then the opponent's eFG%, TOV%, the club's DREB% and the opponent's FT/FGA.
+    The game page computes the same figures from a game's box totals (FF in template.html)."""
+    r = lambda n, d: round(100 * n / d, 1) if d else None
+    side = lambda a, b: [r(a["tfgm"] + 0.5 * a["tfgm3"], a["tfga"]), r(a["ttov"], a["tfga"] + 0.44 * a["tfta"] + a["ttov"]), r(a["toreb"], a["toreb"] + b["tdreb"]), r(a["tftm"], a["tfga"])]
+    off, opp = side(t, o), side(o, t)
+    return off + [opp[0], opp[1], r(t["tdreb"], t["tdreb"] + o["toreb"]), opp[3]]
+
+
 def club_ratings():
-    """Season-to-date pace, offensive and defensive rating per club, from the box totals."""
+    """Season-to-date pace, offensive and defensive rating per club, from the box totals, and the four factors (ff) from the
+    same totals summed over the season."""
     out = {}
     for (game, club), t in TG.items():
         o = TG.get((game, opp_of(game, club))); poss = game_poss(game)
         if not o or not poss:
             continue
-        r = out.setdefault(club, {"g": 0, "poss": 0.0, "pf": 0, "pa": 0})
+        r = out.setdefault(club, {"g": 0, "poss": 0.0, "pf": 0, "pa": 0, "t": dict.fromkeys(FF_SUMS, 0), "o": dict.fromkeys(FF_SUMS, 0)})
         r["g"] += 1; r["poss"] += poss; r["pf"] += t["tpts"]; r["pa"] += o["tpts"]
-    return {c: {"g": r["g"], "pace": round(r["poss"] / r["g"], 1), "ortg": round(100 * r["pf"] / r["poss"], 1), "drtg": round(100 * r["pa"] / r["poss"], 1)} for c, r in out.items() if r["poss"]}
+        for k in FF_SUMS:
+            r["t"][k] += t[k] or 0; r["o"][k] += o[k] or 0
+    return {c: {"g": r["g"], "pace": round(r["poss"] / r["g"], 1), "ortg": round(100 * r["pf"] / r["poss"], 1), "drtg": round(100 * r["pa"] / r["poss"], 1),
+                "ff": four_factors(r["t"], r["o"])} for c, r in out.items() if r["poss"]}
 
 
 def lineups_json():

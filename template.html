@@ -1342,7 +1342,13 @@ html[data-look="club"] .st-rt tr.me td.on{background:color-mix(in srgb,var(--gc)
 html[data-look="club"] .cb-tiles .note a{color:inherit;text-decoration:underline;text-decoration-color:var(--gc);text-underline-offset:3px;text-decoration-thickness:2px}
 html[data-look="club"] .cb-tiles .note a:hover{color:var(--ink)}
 .cl-two{margin-top:14px}
-@media (max-width:760px){html[data-look="club"] #st-view button{padding:12px 10px;font-size:15px}html[data-look="club"] .st-rt th:nth-child(3),html[data-look="club"] .st-rt td:nth-child(3){display:none}html[data-look="club"] .st-rt th:nth-child(n+4),html[data-look="club"] .st-rt td:nth-child(n+4){display:table-cell;padding:0 3px;font-size:13.5px;letter-spacing:0}html[data-look="club"] #st-rt .st-rt th{font-size:11px;letter-spacing:.03em;padding:0 4px 8px}html[data-look="club"] #st-rt .st-rt td.club{white-space:normal;line-height:1.2;font-size:13.5px}html[data-look="club"] .st-rt th:first-child,html[data-look="club"] .st-rt td:first-child{width:24px;min-width:24px;padding:0 2px 0 8px;font-size:14px}html[data-look="club"] .st-rt th:nth-child(2),html[data-look="club"] .st-rt td.club{left:24px;min-width:0;max-width:none;padding-right:4px;box-shadow:none}html[data-look="club"] .st-rt td.club .medal{display:none}html[data-look="club"] .st-rt{width:100%}}
+@media (max-width:760px){html[data-look="club"] #st-view button{padding:12px 10px;font-size:15px}html[data-look="club"] .st-rt th:nth-child(3),html[data-look="club"] .st-rt td:nth-child(3){display:none}html[data-look="club"] .st-rt th:nth-child(n+4),html[data-look="club"] .st-rt td:nth-child(n+4){display:table-cell;padding:0 3px;font-size:13.5px;letter-spacing:0}html[data-look="club"] :is(#st-rt,#st-ff) .st-rt th{font-size:11px;letter-spacing:.03em;padding:0 4px 8px}html[data-look="club"] :is(#st-rt,#st-ff) .st-rt td.club{white-space:normal;line-height:1.2;font-size:13.5px}html[data-look="club"] .st-rt th:first-child,html[data-look="club"] .st-rt td:first-child{width:24px;min-width:24px;padding:0 2px 0 8px;font-size:14px}html[data-look="club"] .st-rt th:nth-child(2),html[data-look="club"] .st-rt td.club{left:24px;min-width:0;max-width:none;padding-right:4px;box-shadow:none}html[data-look="club"] .st-rt td.club .medal{display:none}html[data-look="club"] .st-rt{width:100%}}
+.st-ff-side{margin:0 0 12px}
+.cb-ff th[scope="row"]{font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);background:none;position:static}.cb-ff th[scope="row"] small{display:block;font-size:12.5px;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--muted);margin-top:2px}
+.cb-wrap:has(> .cb-ff){max-width:760px}.cb-ff td.k:not(.rk){width:84px}
+.cb-ff th[scope="row"]{white-space:normal;line-height:1.2;height:56px}.cb-ff td.rk{color:var(--muted);font-size:13px;width:48px}
+html[data-look="club"] .cb-ff td.rk a{color:inherit;text-decoration:underline;text-decoration-color:var(--gc);text-underline-offset:3px;text-decoration-thickness:2px}html[data-look="club"] .cb-ff td.rk a:hover{color:var(--ink)}
+html[data-look="club"] .cb-ff tbody th[scope="row"]{background:inherit}
 .st-fc .odds{min-width:76px}.st-fc .odds b{display:block;font-weight:inherit}
 .st-fc .fcbar{display:block;height:5px;margin-top:3px;background:var(--line)}.st-fc .fcbar i{display:block;height:100%;background:var(--gc)}
 .st-fc td.dim{color:var(--muted)}
@@ -2025,8 +2031,9 @@ html[data-look] .def a{display:inline-block;margin-top:8px;padding:2px 0;font:60
     <div class="in">
       <p class="sub" id="st-sub"></p>
       <div class="st-tiles" id="st-tiles" hidden></div>
-      <div class="seg" id="st-view" role="tablist"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="ratings" aria-pressed="false">Ratings</button><button type="button" data-v="forecast" aria-pressed="false">Forecast</button></div>
+      <div class="seg" id="st-view" role="tablist"><button type="button" data-v="table" aria-pressed="true">Table</button><button type="button" data-v="ratings" aria-pressed="false">Ratings</button><button type="button" data-v="factors" aria-pressed="false">Factors</button><button type="button" data-v="forecast" aria-pressed="false">Forecast</button></div>
       <div id="st-fc" hidden><div class="scroll"><table class="st-tab st-rt st-fc"><thead id="st-fc-head"></thead><tbody id="st-fc-body"></tbody></table></div></div>
+      <div id="st-ff" hidden><div class="seg st-ff-side" id="st-ff-side" role="group"></div><div class="scroll"><table class="st-tab st-rt st-ff"><thead id="st-ff-head"></thead><tbody id="st-ff-body"></tbody></table></div></div>
       <div id="st-rt" hidden><div class="scroll"><table class="st-tab st-rt"><thead id="st-rt-head"></thead><tbody id="st-rt-body"></tbody></table></div></div>
       <div id="st-table"><p class="scroll-hint">Scroll for more columns</p>
       <div class="scroll"><table class="st-tab"><thead><tr><th scope="col" data-def="order" tabindex="0">#</th><th scope="col">Club</th><th scope="col" data-def="w" tabindex="0">W</th><th scope="col" data-def="l" tabindex="0">L</th><th scope="col" data-def="diff" tabindex="0">+/-</th><th scope="col" data-def="last5" tabindex="0">Last 5</th><th scope="col" data-def="pf" tabindex="0">PF</th><th scope="col" data-def="pa" tabindex="0">PA</th><th scope="col" data-def="home" tabindex="0">Home</th><th scope="col" data-def="away" tabindex="0">Away</th><th scope="col" data-def="streak" tabindex="0">Streak</th></tr></thead><tbody id="st-body"></tbody></table></div></div>
@@ -3100,6 +3107,17 @@ const GLOSS = /** @type {[string, string[][]][]} */ ([
     ['onoff', 'On − off', 'On minus off', 'How much better the club’s margin per 100 possessions is with the player on the court than with him off it.', 'Net on − Net off'],
     ['split', '', 'On / off', 'The same figure with the player on the court and with him off it.', ''],
   ]],
+  ['Four factors', [
+    ['ff', '', 'Four factors', 'Dean Oliver’s four things that decide most games: shooting, turnovers, offensive rebounding and getting to the free throw line, each at both ends. A club’s season figure sums its box scores over every game, not an average of games.', ''],
+    ['efg', 'eFG%', 'Effective field goal percentage', 'Field goal percentage with a three counting one and a half makes, as it is worth half as much again as a two.', '100 × (FGM + 0.5 × 3PM) ÷ FGA'],
+    ['tovf', 'TOV%', 'Club turnover rate', 'Turnovers per 100 of the club’s plays that end in a shot, free throws or a turnover; lower is better.', '100 × TOV ÷ (FGA + 0.44 × FTA + TOV)'],
+    ['orbp', 'OREB%', 'Offensive rebound percentage', 'Share of the club’s own missed shots it rebounds.', '100 × OREB ÷ (OREB + opponent DREB)'],
+    ['ftfga', 'FT/FGA', 'Free throws per field goal attempt', 'Free throws made per 100 field-goal attempts: how often the club gets to the line and scores there.', '100 × FTM ÷ FGA'],
+    ['oefg', 'Opp eFG%', 'Opponent eFG%', 'The effective field goal percentage the club allows; lower is better.', '100 × (opponent FGM + 0.5 × opponent 3PM) ÷ opponent FGA'],
+    ['otov', 'Opp TOV%', 'Opponent turnover rate', 'Turnovers the club forces per 100 opponent plays; higher is better.', '100 × opponent TOV ÷ (opponent FGA + 0.44 × opponent FTA + opponent TOV)'],
+    ['drbp', 'DREB%', 'Defensive rebound percentage', 'Share of the opponent’s missed shots the club rebounds.', '100 × DREB ÷ (DREB + opponent OREB)'],
+    ['oftfga', 'Opp FT/FGA', 'Opponent free throws per field goal attempt', 'Free throws the opponent makes per 100 of its field-goal attempts; lower is better.', '100 × opponent FTM ÷ opponent FGA'],
+  ]],
   ['Standings', [
     ['order', '', 'Standings order', 'Clubs are ordered by wins, then losses, then point difference, then points scored.', ''],
     ['w', 'W', 'Wins', 'Games won.', ''],
@@ -3414,6 +3432,26 @@ const TEAMRT = (() => {
   return {KEYS, LOW, codes, val, rank, fmt, link: key => `#standings/ratings/${key}`};
 })();
 
+// ---- four factors (Dean Oliver) from META.ratings[code].ff (build.py four_factors): the club's eFG%, TOV%, OREB% and FT/FGA,
+// then the opponent's eFG% and TOV%, the club's DREB% and the opponent's FT/FGA. The club page, the standings Factors view and
+// a game page (from its own box totals, calc) read them the same way; ranks follow TEAMRT's rule.
+const FF = (() => {
+  const KEYS = ['efg', 'tov', 'orb', 'ftr', 'oefg', 'otov', 'drb', 'oftr'], OFF = KEYS.slice(0, 4), DEFN = KEYS.slice(4);
+  const LOW = {tov: true, oefg: true, oftr: true};   // fewer turnovers, and less shooting and fewer free throws allowed, rank higher
+  const LAB = {efg: 'eFG%', tov: 'TOV%', orb: 'OREB%', ftr: 'FT/FGA', oefg: 'Opp eFG%', otov: 'Opp TOV%', drb: 'DREB%', oftr: 'Opp FT/FGA'};
+  const GL = {efg: 'efg', tov: 'tovf', orb: 'orbp', ftr: 'ftfga', oefg: 'oefg', otov: 'otov', drb: 'drbp', oftr: 'oftfga'};
+  const all = () => META.ratings || {};
+  const codes = () => TEAMRT.codes().filter(c => all()[c].ff);
+  const val = (code, key) => { const f = (all()[code] || {}).ff; return f ? f[KEYS.indexOf(key)] : null; };
+  const rank = (code, key) => { const me = val(code, key); return 1 + codes().filter(k => LOW[key] ? val(k, key) < me : val(k, key) > me).length; };
+  const fmt = (code, key) => { const v = val(code, key); return v == null ? '–' : f1(v); };
+  const P = (n, d) => d ? rnd(100 * n / d) : null;
+  const side = (a, b) => { const fga = a.fga2 + a.fga3; return [P(a.fgm2 + 1.5 * a.fgm3, fga), P(a.tov, fga + 0.44 * a.fta + a.tov), P(a.oreb, a.oreb + b.dreb), P(a.ftm, fga)]; };
+  // one game's eight figures from its two box totals (fgm2, fga2, fgm3, fga3, ftm, fta, tov, oreb, dreb), in KEYS order
+  const calc = (a, b) => { const o = side(a, b), d = side(b, a); return [...o, d[0], d[1], P(a.dreb, a.dreb + b.oreb), d[3]]; };
+  return {KEYS, OFF, DEFN, LOW, LAB, GL, codes, val, rank, fmt, calc, link: key => `#standings/factors/${key}`};
+})();
+
 // ---- standings: record and table from META.standings, the viewed club highlighted, a club row opens its page
 const STAND = (() => {
   const el = $('#standings');
@@ -3431,8 +3469,8 @@ const STAND = (() => {
       + (nr && nextRound ? `<div class="st-tile"><span class="lab">${t('Next round')}</span><span class="val"><span>${t('R')}${nextRound.round}</span></span><span class="note">${fmtDate(nextRound.date)}</span></div>` : nr ? `<div class="st-tile"><span class="lab">${t('Next round')}</span><span class="val"><span>${t('R')}${nr}</span></span><span class="note">&nbsp;</span></div>` : '');
     box.hidden = false;
   }
-  let view = 'table', sortKey = 'net';
-  const VIEWS = ['table', 'ratings', 'forecast'];
+  let view = 'table', sortKey = 'net', ffKey = 'efg';
+  const VIEWS = ['table', 'ratings', 'factors', 'forecast'];
   // the Forecast view from META.forecast (forecast.py): clubs by Elo, each with its odds of the top six and the top ten
   const odds = v => v == null ? '–' : v >= 99.5 ? '>99%' : v < 0.5 ? '<1%' : `${Math.round(v)}%`;
   function forecastTable(){
@@ -3452,18 +3490,29 @@ const STAND = (() => {
     $('#st-rt-body').innerHTML = cs.map(code => { const c = CLUBS[code] || {}, me = state.team === code;
       return `<tr class="${me ? 'me' : ''}" data-club="${code}" style="--cb:${c.base || '#8a919f'};--ca:${c.accent || '#f26f21'}"><td>${TEAMRT.rank(code, key)}</td><td class="club"><a href="#${code}"><span class="medal"><img src="${c.logo || ''}" alt="" width="24" height="24" loading="lazy"></span><span class="full" lang="en">${c.name || code}</span><span class="short" lang="en">${c.short || code}</span></a></td><td>${META.ratings[code].g}</td>${TEAMRT.KEYS.map(k => `<td data-k="${k}" class="${k === key ? 'on' : ''}${k === 'net' ? (TEAMRT.val(code, k) > 0 ? ' up' : TEAMRT.val(code, k) < 0 ? ' down' : '') : ''}">${TEAMRT.fmt(code, k)}</td>`).join('')}</tr>`; }).join('');
   }
+  // the Factors view: every club on the four factors of one side, offence or defence, sorted by the chosen factor best first
+  function factorsTable(){
+    const key = ffKey, keys = FF.OFF.includes(key) ? FF.OFF : FF.DEFN, cs = FF.codes();
+    $('#st-ff-side').innerHTML = [['efg', 'Offence'], ['oefg', 'Defence']].map(([k, l]) => `<button type="button" data-ff="${k}" aria-pressed="${keys.includes(k)}">${t(l)}</button>`).join('');
+    cs.sort((a, b) => (FF.LOW[key] ? FF.val(a, key) - FF.val(b, key) : FF.val(b, key) - FF.val(a, key)) || TEAMRT.val(b, 'net') - TEAMRT.val(a, 'net') || (a < b ? -1 : 1));
+    $('#st-ff-head').innerHTML = `<tr><th scope="col"${def('rank')}>#</th><th scope="col">${t('Club')}</th><th scope="col"${def('gp')}>${t('G')}</th>${keys.map(k => `<th scope="col" data-k="${k}" class="${k === key ? 'on' : ''}" aria-sort="${k === key ? (FF.LOW[k] ? 'ascending' : 'descending') : 'none'}"${defSort(`${FF.GL[k]} rank`, `st-ff-${k}`)}><button type="button" data-sort="${k}">${t(FF.LAB[k])}</button></th>`).join('')}</tr>`;
+    $('#st-ff-body').innerHTML = cs.map(code => { const c = CLUBS[code] || {}, me = state.team === code;
+      return `<tr class="${me ? 'me' : ''}" data-club="${code}" style="--cb:${c.base || '#8a919f'};--ca:${c.accent || '#f26f21'}"><td>${FF.rank(code, key)}</td><td class="club"><a href="#${code}"><span class="medal"><img src="${c.logo || ''}" alt="" width="24" height="24" loading="lazy"></span><span class="full" lang="en">${c.name || code}</span><span class="short" lang="en">${c.short || code}</span></a></td><td>${META.ratings[code].g}</td>${keys.map(k => `<td data-k="${k}" class="${k === key ? 'on' : ''}">${FF.fmt(code, k)}</td>`).join('')}</tr>`; }).join('');
+  }
   function setView(v, key, push){
-    view = VIEWS.includes(v) ? v : 'table'; if (TEAMRT.KEYS.includes(key)) sortKey = key;
-    if (push) { const h = view === 'ratings' ? TEAMRT.link(sortKey) : view === 'forecast' ? '#standings/forecast' : '#standings'; if (location.hash !== h) history.replaceState(null, '', h); }
+    view = VIEWS.includes(v) ? v : 'table'; if (TEAMRT.KEYS.includes(key)) sortKey = key; if (FF.KEYS.includes(key)) ffKey = key;
+    if (push) { const h = view === 'ratings' ? TEAMRT.link(sortKey) : view === 'factors' ? FF.link(ffKey) : view === 'forecast' ? '#standings/forecast' : '#standings'; if (location.hash !== h) history.replaceState(null, '', h); }
     render();
   }
   $('#st-view').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setView(b.dataset.v, null, true); });
   $('#st-rt').addEventListener('click', e => { const b = e.target.closest('button[data-sort]'); if (b) setView('ratings', b.dataset.sort, true); });
+  $('#st-ff').addEventListener('click', e => { const b = e.target.closest('button[data-sort], button[data-ff]'); if (b) setView('factors', b.dataset.sort || b.dataset.ff, true); });
   function render(){
     for (const b of $('#st-view').children) b.setAttribute('aria-pressed', b.dataset.v === view);
     $('#st-view [data-v="forecast"]').hidden = !META.forecast;
-    $('#st-table').hidden = view !== 'table'; $('#st-rt').hidden = view !== 'ratings'; $('#st-fc').hidden = view !== 'forecast';
+    $('#st-table').hidden = view !== 'table'; $('#st-rt').hidden = view !== 'ratings'; $('#st-ff').hidden = view !== 'factors'; $('#st-fc').hidden = view !== 'forecast';
     if (view === 'ratings') { ratingsTable(); requestAnimationFrame(scrollEnds); }
+    if (view === 'factors') { factorsTable(); requestAnimationFrame(scrollEnds); }
     if (view === 'forecast') { forecastTable(); requestAnimationFrame(scrollEnds); }
     const S = META.standings || [], played = S.reduce((a, r) => a + r.gp, 0) / 2, rounds = META.leaders && META.leaders.rounds;
     $('#st-sub').textContent = `${t('Euroleague {label} regular season', {label: META.label})} · ${plural(played, '{n} game played', '{n} games played')}${rounds ? ` · ${t('through R{n}', {n: rounds})}` : ''}`;
@@ -3477,7 +3526,7 @@ const STAND = (() => {
   }
   return {
     render,
-    show(v, key){ applyPalette(HOUSE); document.body.classList.add('st-on'); noTeam(!state.team); el.hidden = false; view = VIEWS.includes(v) ? v : 'table'; if (TEAMRT.KEYS.includes(key)) sortKey = key; render(); document.title = `${t('Standings')} · Player Lab`; },   // straight from the cover there is no club yet, so the two empty pickers stay out of the bar
+    show(v, key){ applyPalette(HOUSE); document.body.classList.add('st-on'); noTeam(!state.team); el.hidden = false; view = VIEWS.includes(v) ? v : 'table'; if (TEAMRT.KEYS.includes(key)) sortKey = key; if (FF.KEYS.includes(key)) ffKey = key; render(); document.title = `${t('Standings')} · Player Lab`; },   // straight from the cover there is no club yet, so the two empty pickers stay out of the bar
     hide(){ document.body.classList.remove('st-on'); el.hidden = true; }
   };
 })();
@@ -3818,6 +3867,14 @@ const CLUB = (() => {
       + tile('ortg', t('Offensive rating')) + tile('drtg', t('Defensive rating'), t('lower is better'))
       + tile('net', t('Net rating')) + tile('pace', t('Pace'), t('possessions a game')) + `</div>`;
   }
+  // the four factors, offence beside defence, each with the club's place among all clubs (a place opens the standings Factors view)
+  function factors(code){
+    if (FF.val(code, 'efg') == null) return '';
+    const cell = k => `<td class="k" data-k="${k}">${FF.fmt(code, k)}</td><td class="k rk"><a href="${FF.link(k)}" title="${t('Every club ranked')}">${ord(FF.rank(code, k))}</a></td>`;
+    const rows = [['Shooting', 'efg', 'oefg'], ['Turnovers', 'tov', 'otov'], ['Rebounding', 'orb', 'drb'], ['Free throws', 'ftr', 'oftr']];
+    return `<h2${def('ff')}>${t('Four factors')}</h2><div class="cb-wrap scroll"><table class="cb-tab cb-ff" id="cb-ff"><thead><tr><th></th><th class="k" colspan="2"${def('ff')}>${t('Offence')}</th><th class="k" colspan="2"${def('ff')}>${t('Defence')}</th></tr></thead><tbody>`
+      + rows.map(([l, o, d]) => `<tr><th scope="row"${def(`${FF.GL[o]} ${FF.GL[d]}`)}>${t(l)} <small>${t(FF.LAB[o])} · ${t(FF.LAB[d])}</small></th>${cell(o)}${cell(d)}</tr>`).join('') + `</tbody></table></div>`;
+  }
   // clutch time (build.py club_clutch): record in the games that reached it, rating and score in it, its top scorer, the fives that
   // closed most and the club's clutch scorers; the net rating ranks among clubs with clutch time (META.clutch)
   function clutch(code){
@@ -3924,7 +3981,7 @@ const CLUB = (() => {
   }
   function render(){
     const code = state.team; if (!code || !team()) return;
-    el.innerHTML = hero(code) + `<div class="in cb-in">${ratings(code)}${clutch(code)}${roster(code)}${lineups(code)}${network(code)}${chart(code)}${fixtures(code)}</div>`;
+    el.innerHTML = hero(code) + `<div class="in cb-in">${ratings(code)}${factors(code)}${clutch(code)}${roster(code)}${lineups(code)}${network(code)}${chart(code)}${fixtures(code)}</div>`;
     document.title = `${(CLUBS[code] || {}).name || code} · Player Lab`;
     if (typeof scrollEnds === 'function') scrollEnds();
     if (!bound) { bound = true; el.addEventListener('click', e => { const f = e.target.closest('button[data-follow-club]'); if (f) { const c = f.dataset.followClub, on = FOLLOW.toggleClub(c); render(); COVER.render(); toast(t(on ? 'Following {name}' : 'No longer following {name}', {name: (CLUBS[c] || {}).name || c})); return; } const nd = e.target.closest('#an .an-n'); if (nd || e.target.closest('#an')) { focusNet(nd ? nd.dataset.p : ''); return; } const b = e.target.closest('button[data-sort]'); if (!b) return; sortKey = b.dataset.sort; render(); });
@@ -4029,9 +4086,14 @@ const GAME = (() => {
       ['Rebounds', h.reb, a.reb], ['Offensive rebounds', h.oreb, a.oreb], ['Assists', h.ast, a.ast], ['Steals', h.stl, a.stl], ['Blocks', h.blk, a.blk], ['Turnovers', h.tov, a.tov, null, null, true], ['PIR', h.pir, a.pir]];
     const cmp = rows.map(([l, hv, av, hs, as, low]) => { const isP = hs !== undefined && hs !== null || l === 'xFG%', fv = v => isP ? f1(v) : v, mx = Math.max(hv || 0, av || 0) || 1, hb = low ? hv <= av : hv >= av, ab = low ? av <= hv : av >= hv;
       return `<div class="row" data-def-box><span class="v${hb ? '' : ' lo'}">${fv(hv)}</span><span class="mid"><span class="lab"${def(GAME_DEF[l])}>${l === 'xFG%' || l === 'PIR' ? l : t(l)}${hs ? ` · ${hs} / ${as}` : ''}</span><span class="bars"><i><b style="width:${(100 * (hv || 0) / mx).toFixed(1)}%"></b></i><i><b style="width:${(100 * (av || 0) / mx).toFixed(1)}%"></b></i></span></span><span class="v r${ab ? '' : ' lo'}">${fv(av)}</span></div>`; }).join('');
-    const pair = clubPair();
+    const pair = clubPair(), head = `<div class="hd"><span>${medal(G.home, 24)}<span lang="en">${shortName(G.home)}</span></span><span><span lang="en">${shortName(G.away)}</span>${medal(G.away, 24)}</span></div>`;
+    // the four factors from the two box totals (FF.calc), each club's own offence; a factor's bar goes to the club that won it
+    const fh = FF.calc(h, a), fa = FF.calc(a, h);
+    const ff = FF.OFF.map((k, i) => { const hv = fh[i], av = fa[i], low = FF.LOW[k], mx = Math.max(hv || 0, av || 0) || 1, hb = low ? hv <= av : hv >= av, ab = low ? av <= hv : av >= hv, fv = v => v == null ? '–' : rnd(v).toFixed(1);
+      return `<div class="row" data-k="${k}" data-def-box><span class="v${hb ? '' : ' lo'}">${fv(hv)}</span><span class="mid"><span class="lab"${def(FF.GL[k])}>${t(FF.LAB[k])}</span><span class="bars"><i><b style="width:${(100 * (hv || 0) / mx).toFixed(1)}%"></b></i><i><b style="width:${(100 * (av || 0) / mx).toFixed(1)}%"></b></i></span></span><span class="v r${ab ? '' : ' lo'}">${fv(av)}</span></div>`; }).join('');
     return `${wpChart()}<h2>${t('Game leaders')}</h2><div class="gm-ldr">${ldr}</div>
-      <h2>${t('Team comparison')}</h2><div class="gm-cmp" style="--gh:${pair[0]};--ga:${pair[1]}"><div class="hd"><span>${medal(G.home, 24)}<span lang="en">${shortName(G.home)}</span></span><span><span lang="en">${shortName(G.away)}</span>${medal(G.away, 24)}</span></div>${cmp}</div>
+      <h2>${t('Team comparison')}</h2><div class="gm-cmp" style="--gh:${pair[0]};--ga:${pair[1]}">${head}${cmp}</div>
+      <h2${def('ff')}>${t('Four factors')}</h2><div class="gm-cmp gm-ff" id="gm-ff" style="--gh:${pair[0]};--ga:${pair[1]}">${head}${ff}</div>
       ${tops()}`;
   }
   function boxTable(code){
