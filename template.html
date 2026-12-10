@@ -230,6 +230,9 @@ h1 span span{display:block}
 .ap-r{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 24px;gap:8px;align-items:center;font-size:13.5px;min-height:28px}
 .ap-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ap-b{height:8px;background:var(--panel2)}.ap-b i{display:block;height:100%;background:var(--an-out)}.ap-col+.ap-col .ap-b i{background:var(--an-in)}.ap-r b{text-align:right;color:var(--ink)}
 .ap-none{margin:4px 0;color:var(--muted)}
+.du-key{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:2px 0 0}.du-key span{display:inline-flex;align-items:center;gap:5px}.du-key i,.du .ap-b i{display:inline-block}
+.du-key i{width:10px;height:10px}.du .ap-b{display:flex}.du .ap-b i{height:100%}
+.du .ap-b i.b,.du-key i.b{background:var(--ink)}.du .ap-b i.s,.du-key i.s{background:var(--gc)}.du .ap-b i.f,.du-key i.f{background:var(--line2)}
 @media (max-width:420px){.ap{gap:12px}.ap-r{grid-template-columns:minmax(0,1fr) 36px 20px;gap:6px}}
 .diet .stack{display:flex;height:14px;overflow:hidden;background:var(--panel2)}
 .diet .stack i{display:block;height:100%}
@@ -1216,7 +1219,7 @@ html[data-theme="dark"] :is(.an,.ap){--an-out:var(--and-out,var(--gc));--an-in:v
 .an-n{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}html[data-look="club"] .an-n:focus-visible{outline:none}.an-n rect{fill:var(--an-node);stroke:var(--panel);stroke-width:3px}.an-n.on rect,.an-n:focus-visible rect{fill:var(--an-out)}
 .an-n .no{font-family:var(--cond);font-size:24px;fill:var(--an-no);text-anchor:middle}.an-n.on .no,.an-n:focus-visible .no{fill:var(--an-on)}.an-n .nm{font-family:var(--sans);font-weight:var(--sans-b,600);font-size:21px;fill:var(--ink)}
 @media (max-width:760px){.an-n .nm{font-size:28px}.an-n .no{font-size:28px}.an-e text{font-size:30px}}
-#ap .ap-n a{color:var(--ink);text-decoration:none}#ap .ap-n a:hover{text-decoration:underline}
+#ap .ap-n a,#du .ap-n a{color:var(--ink);text-decoration:none}#ap .ap-n a:hover,#du .ap-n a:hover{text-decoration:underline}
 #an-top td.nm i{font-style:normal;color:var(--muted);padding:0 4px}
 .cb-more{margin:12px 0 0}
 a.see-all,html[data-look] a.see-all{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;min-height:44px;margin:14px 0 0;padding:0 18px;border:1px solid var(--line);border-left:4px solid var(--gc,var(--club2));background:var(--panel);color:var(--ink);font:700 15px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
@@ -1242,6 +1245,8 @@ html[data-look="club"] .ld-board li img{width:20px;height:20px;object-fit:contai
 html[data-look="club"] .ld-board li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
 html[data-look="club"] .ld-board li i{font-style:normal;font-family:var(--cond);font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
 html[data-look="club"] .ld-board li.me span{color:var(--club);font-weight:700}
+html[data-look="club"] .ld-pairs{grid-column:span 2;cursor:default}
+html[data-look="club"] .ld-pairs li a{color:inherit;text-decoration:none}html[data-look="club"] .ld-pairs li a:hover{text-decoration:underline}
 html[data-look="club"] .ld-bar{flex-wrap:wrap;gap:10px}
 html[data-look="club"] .ld-qual{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:14px;color:var(--ink2);cursor:pointer}
 html[data-look="club"] .ld-qual input{width:16px;height:16px;accent-color:var(--club);margin:0}
@@ -1285,6 +1290,7 @@ html[data-look="club"] #ld-wrap{overflow:visible;mask-image:none}
 }
 @media (max-width:760px){
   html[data-look="club"] .ld-boards{grid-template-columns:1fr}
+  html[data-look="club"] .ld-pairs{grid-column:auto}
   html[data-look="club"] .ld-bar .seg{width:100%;overflow-x:auto}
   html[data-look="club"] .ld-find{flex-basis:100%}
 }
@@ -1978,6 +1984,9 @@ html[data-look] .def a{display:inline-block;margin-top:8px;padding:2px 0;font:60
           <div class="diet" id="diet" hidden></div>
           <div class="tbl-cap" id="ap-cap" data-def="partners" tabindex="0" hidden></div>
           <div class="ap" id="ap" hidden></div>
+          <div class="tbl-cap" id="du-cap" data-def="duels" tabindex="0" hidden>Duels</div>
+          <div class="du-key" id="du-key" hidden></div>
+          <div class="ap du" id="du" hidden></div>
           <div class="tbl-cap" id="cl-cap" data-def="clutch" tabindex="0" hidden>Clutch</div>
           <div class="scroll" id="cl-wrap" hidden><table id="cltab"><thead><tr><th data-def="clg" tabindex="0">G</th><th data-def="clmin" tabindex="0">Min</th><th data-def="clpts" tabindex="0">Pts</th><th data-def="clfg clfgp" tabindex="0">FG</th><th data-def="clft" tabindex="0">FT</th><th data-def="clpm" tabindex="0">+/-</th></tr></thead><tbody></tbody></table></div>
         </div>
@@ -2030,7 +2039,7 @@ html[data-look] .def a{display:inline-block;margin-top:8px;padding:2px 0;font:60
       <p class="sub" id="ld-sub"></p>
       <div class="ld-boards" id="ld-boards"></div>
       <div class="ln-bar ld-bar">
-        <div class="seg" id="ld-group" role="tablist"><button type="button" data-v="scoring" aria-pressed="true">Scoring</button><button type="button" data-v="rebounds" aria-pressed="false">Rebounds</button><button type="button" data-v="playmaking" aria-pressed="false">Playmaking</button><button type="button" data-v="shooting" aria-pressed="false">Shooting</button><button type="button" data-v="efficiency" aria-pressed="false">Efficiency</button><button type="button" data-v="advanced" aria-pressed="false">Advanced</button><button type="button" data-v="clutch" aria-pressed="false">Clutch</button></div>
+        <div class="seg" id="ld-group" role="tablist"><button type="button" data-v="scoring" aria-pressed="true">Scoring</button><button type="button" data-v="rebounds" aria-pressed="false">Rebounds</button><button type="button" data-v="playmaking" aria-pressed="false">Playmaking</button><button type="button" data-v="shooting" aria-pressed="false">Shooting</button><button type="button" data-v="efficiency" aria-pressed="false">Efficiency</button><button type="button" data-v="advanced" aria-pressed="false">Advanced</button><button type="button" data-v="clutch" aria-pressed="false">Clutch</button><button type="button" data-v="duels" aria-pressed="false">Duels</button></div>
         <div class="seg" id="ld-mode" role="tablist"><button type="button" data-v="pg" aria-pressed="true">Per game</button><button type="button" data-v="p40" aria-pressed="false">Per 40 min</button><button type="button" data-v="tot" aria-pressed="false">Totals</button></div>
         <div class="ln-sel"><label for="ld-pos">Position</label><select id="ld-pos" aria-label="Position"></select></div>
         <div class="ln-sel"><label for="ld-min">Min</label><select id="ld-min" aria-label="Minutes a game"></select></div>
@@ -2337,6 +2346,7 @@ function renderPlayer(){
     return `<tr data-g="${r[0]}" tabindex="0" title="${t('Show this game across the page')}" class="${String(state.game) === String(r[0]) ? 'on' : ''}"><td>${g.round}</td><td>${fmtDate(g.date)}</td><td>${l.home ? t('vs') : '@'} ${l.opp}</td><td class="${l.res === t('W') ? 'w' : 'l'}"><a class="gm-lnk" href="#game/${g.code}" title="${t('Open the game')}">${l.res} ${l.score}</a></td><td>${r[16] ? `<i class="st" data-tip="${t('Started')}">${t('S')}</i>` : ''}${r[1]}</td><td class="k">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}/${r[9]}</td><td>${r[10]}/${r[11]}</td><td>${r[12]}/${r[13]}</td><td>${r[14]}</td><td>${r[15] ?? ''}</td><td>${g.poss != null ? g.poss.toFixed(0) : '–'}</td><td>${rt ? rt.drtg.toFixed(1) : '–'}</td></tr>`; }).join('');
   renderPartners(p, tot);
   renderClutch(p);
+  renderDuels(p);
   renderTrend();
   renderCompareOptions();
   $('#log-none').hidden = d.log.length > 0; $('#log-panel .scroll').hidden = d.log.length === 0;
@@ -2356,6 +2366,18 @@ function renderPartners(p, tot){
       return `<div class="ap-r" data-pid="${pid}"><span class="ap-n">${page && CLUBS[page] ? `<a href="#${page}/${pid}" lang="en">${who}</a>` : `<span lang="en">${who}</span>`}</span><span class="ap-b"><i style="width:${(100 * n / mx).toFixed(0)}%"></i></span><b>${n}</b></div>`; }).join('') : `<p class="ap-none">–</p>`}</div>`; };
   $('#ap').setAttribute('style', assistInk(state.team));
   $('#ap').innerHTML = col(P.to, t('He set up'), tot.ast) + col(P.from, t('Set him up'), P.from.reduce((s, e) => s + e[2], 0));
+}
+// duels (build.py player_duels): the opponents he beat most and those who beat him most, season to date; a bar splits each
+// opponent's count into blocks, steals and fouls drawn by the winner
+function renderDuels(p){
+  const D = p.cur && p.cur.duels, show = !!(D && (p.cur.tot || {}).gp);
+  $('#du-cap').hidden = $('#du-key').hidden = $('#du').hidden = !show; if (!show) return;
+  $('#du-cap').textContent = t('Duels');
+  $('#du-key').innerHTML = [['b', 'BLK', 'blk duels'], ['s', 'STL', 'stl duels'], ['f', 'FD', 'dfd duels']].map(([c, l, d]) => `<span${def(d)}><i class="${c}"></i>${t(l)}</span>`).join('');
+  const all = [...D.won, ...D.lost], mx = Math.max(1, ...all.map(e => e[3] + e[4] + e[5]));
+  const col = (list, head, total) => `<div class="ap-col"><div class="ap-h"><span>${head}</span><b>${total}</b></div>${list.length ? list.map(([pid, raw, page, b, s, f]) => { const nm = raw ? nameOf(raw) : {first: '', sur: pid}, who = `${nm.first ? nm.first[0] + '. ' : ''}${nm.sur}`, n = b + s + f, w = v => (100 * v / mx).toFixed(1);
+    return `<div class="ap-r" data-pid="${pid}"><span class="ap-n">${page && CLUBS[page] ? `<a href="#${page}/${pid}" lang="en">${who}</a>` : `<span lang="en">${who}</span>`}</span><span class="ap-b">${b ? `<i class="b" style="width:${w(b)}%"></i>` : ''}${s ? `<i class="s" style="width:${w(s)}%"></i>` : ''}${f ? `<i class="f" style="width:${w(f)}%"></i>` : ''}</span><b>${n}</b></div>`; }).join('') : `<p class="ap-none">–</p>`}</div>`;
+  $('#du').innerHTML = col(D.won, t('He beat'), D.w) + col(D.lost, t('Beat him'), D.l);
 }
 // clutch time (lineups.py: last five minutes of the fourth quarter or an overtime, margin five or less), season to date, the same
 // numbers as his row on the Leaders page's Clutch tab
@@ -3115,6 +3137,15 @@ const GLOSS = /** @type {[string, string[][]][]} */ ([
     ['clscore', '', 'Clutch score', 'Points scored and allowed in clutch time.', ''],
     ['closers', '', 'Closing fives', 'The fives with the most clutch minutes, and their plus-minus.', ''],
   ]],
+  ['Duels', [
+    ['duels', '', 'Duels', 'Blocks, steals and personal fouls between two opponents, each paired through the play-by-play with the player on the other end. The blocker, the player who steals and the player fouled win the duel.', ''],
+    ['dfd', 'FD', 'Fouls drawn in duels', 'Personal fouls an opponent committed on the player, offensive fouls he drew included; technical fouls have no opponent and are left out.', ''],
+    ['dw', 'DUELS W', 'Duels won', 'Opponents he blocked, stole from or drew a foul from this season.', 'BLK + STL + FD'],
+    ['dl', 'DUELS L', 'Duels lost', 'Times an opponent blocked him, stole from him or drew a foul from him.', ''],
+    ['dnet', 'DUEL +/-', 'Duel balance', 'Duels won minus duels lost.', 'won − lost'],
+    ['drival', 'TOP RIVAL', 'Top rival', 'The opponent he has had the most duels with, and how many each won.', ''],
+    ['dpair', '', 'Fiercest duels', 'The pairs of opponents with the most duels between them this season, the one who won more first.', ''],
+  ]],
   ['Leaders', [
     ['qual', '', 'Qualified', 'Per-game and per-40 rankings count a player once he has played 70% of his club’s games at 10 minutes a game; in Totals everyone ranks.', 'GP ≥ 0.7 × club games (rounded up) and MIN ÷ GP ≥ 10'],
     ['q2p', '', '2P% floor', 'The 2P% column ranks players with at least 15 two-point attempts.', '2PA ≥ 15'],
@@ -3139,7 +3170,8 @@ const CMP_DEF = {'Minutes a game': 'min avg', 'Points per 40': 'pts avg', Usage:
 const LEAD_DEF = {gp: 'gp', min: 'min', pts: 'pts qual', reb: 'reb qual', oreb: 'oreb qual', dreb: 'dreb qual', ast: 'ast qual', tov: 'tov qual', stl: 'stl qual', blk: 'blk qual', pir: 'pir qual', pm: 'pm qual',
   fga3: 'fga3 qual', fg2: 'fg2 ma qual', fg3: 'fg3 ma qual', ft: 'ft ma qual', fg2p: 'fg2p q2p', fg3p: 'fg3p q3p', ftp: 'ftp qft', ts: 'ts qual qts', usg: 'usg qual', ast_pct: 'astp qual', tov_pct: 'tovp qual',
   reb_pct: 'rebp qual', ast_tov: 'asttov qual', rapm: 'rapm qual', rapm_o: 'rapmo qual', rapm_d: 'rapmd qual', pax: 'pax qual', wpa: 'wpa qual',
-  c_min: 'clmin clutch', c_pts: 'clpts clutch', c_fg: 'clfg clutch', c_fgp: 'clfgp clutch', c_ft: 'clft clutch', c_pm: 'clpm clutch'};
+  c_min: 'clmin clutch', c_pts: 'clpts clutch', c_fg: 'clfg clutch', c_fgp: 'clfgp clutch', c_ft: 'clft clutch', c_pm: 'clpm clutch',
+  d_w: 'dw duels', d_l: 'dl duels', d_net: 'dnet duels', d_riv: 'drival duels'};
 const GAME_DEF = {'Field goals': 'fg fgp', '2 pointers': 'fg2 fg2p', '3 pointers': 'fg3 fg3p', 'Free throws': 'ft ftp', 'xFG%': 'xfg', Rebounds: 'reb', 'Offensive rebounds': 'oreb', Assists: 'ast', Steals: 'stl', Blocks: 'blk', Turnovers: 'tov', PIR: 'pir', Points: 'pts'};
 
 // the card: above its label (never over the number it explains), below it only when the label's box holds the number, the page
@@ -3593,7 +3625,7 @@ const LEAD = (() => {
   let D = null, loading = null;
   const GROUPS = {scoring: ['pts', 'fg2', 'fg2p', 'fg3', 'fg3p', 'ft', 'ftp', 'ts'], rebounds: ['reb', 'oreb', 'dreb', 'reb_pct'], playmaking: ['ast', 'tov', 'ast_tov', 'ast_pct', 'tov_pct'],
                   shooting: ['fga3', 'fg3p', 'fg2p', 'ftp', 'ts'], efficiency: ['pir', 'pm', 'stl', 'blk', 'usg'], advanced: ['rapm', 'rapm_o', 'rapm_d', 'wpa', 'pax', 'ts', 'usg'],
-                  clutch: ['c_pts', 'c_min', 'c_fg', 'c_fgp', 'c_ft', 'c_pm']};
+                  clutch: ['c_pts', 'c_min', 'c_fg', 'c_fgp', 'c_ft', 'c_pm'], duels: ['d_w', 'd_l', 'd_net', 'd_riv']};
   const COLS = {gp: {l: 'GP', k: 'gp'}, min: {l: 'MIN', k: 'min'},
     pts: {l: 'PTS', k: 'count'}, reb: {l: 'REB', k: 'count'}, oreb: {l: 'OREB', k: 'count'}, dreb: {l: 'DREB', k: 'count'}, ast: {l: 'AST', k: 'count'}, tov: {l: 'TOV', k: 'count', inv: true},
     stl: {l: 'STL', k: 'count'}, blk: {l: 'BLK', k: 'count'}, pir: {l: 'PIR', k: 'count'}, pm: {l: '+/-', k: 'count', plus: true}, fga3: {l: '3PA', k: 'count'},
@@ -3603,12 +3635,15 @@ const LEAD = (() => {
     rapm: {l: 'RAPM', k: 'rate', plus: true}, rapm_o: {l: 'O-RAPM', k: 'rate', plus: true}, rapm_d: {l: 'D-RAPM', k: 'rate', plus: true}, pax: {l: 'PTS vs xFG', k: 'count', plus: true, d: 1}, wpa: {l: 'WPA', k: 'count', plus: true, d: 2},
     // clutch time, season totals whatever the mode (lineups.py via build.py's leaders.json "cl")
     c_min: {l: 'CL MIN', k: 'cl', d: 1}, c_pts: {l: 'CL PTS', k: 'cl'}, c_fg: {l: 'CL FGM-A', k: 'clma', m: 'c_fgm', a: 'c_fga'}, c_fgp: {l: 'CL FG%', k: 'pct', m: 'c_fgm', a: 'c_fga', min: () => 10},
-    c_ft: {l: 'CL FTM-A', k: 'clma', m: 'c_ftm', a: 'c_fta'}, c_pm: {l: 'CL +/-', k: 'cl', plus: true}};
+    c_ft: {l: 'CL FTM-A', k: 'clma', m: 'c_ftm', a: 'c_fta'}, c_pm: {l: 'CL +/-', k: 'cl', plus: true},
+    // duels, season totals whatever the mode (duels.py via build.py's leaders.json "du"); the top rival sorts by duels with him
+    d_w: {l: 'DUELS W', k: 'cl'}, d_l: {l: 'DUELS L', k: 'cl', inv: true}, d_net: {l: 'DUEL +/-', k: 'cl', plus: true}, d_riv: {l: 'TOP RIVAL', k: 'riv'}};
   // the four basic boards, or with the Advanced group on, its own four; `m` is the mode a board reads and switches the table to
   const BOARDS = [{k: 'pts', t: 'Points per game', g: 'scoring', m: 'pg'}, {k: 'reb', t: 'Rebounds per game', g: 'rebounds', m: 'pg'}, {k: 'ast', t: 'Assists per game', g: 'playmaking', m: 'pg'}, {k: 'fg3p', t: '3-point percentage', g: 'shooting'}];
   const ADV_BOARDS = [{k: 'rapm', t: 'RAPM', g: 'advanced'}, {k: 'pax', t: 'Points above xFG', g: 'advanced', m: 'tot'}, {k: 'wpa', t: 'Wins added', g: 'advanced', m: 'tot'}, {k: 'ts', t: 'True shooting', g: 'advanced'}];
   const CL_BOARDS = [{k: 'c_pts', t: 'Clutch points', g: 'clutch'}, {k: 'c_pm', t: 'Clutch plus-minus', g: 'clutch'}, {k: 'c_fgp', t: 'Clutch FG%', g: 'clutch'}, {k: 'c_min', t: 'Clutch minutes', g: 'clutch'}];
-  const BOARD_DEF = {pts: 'pts qual', reb: 'reb qual', ast: 'ast qual', fg3p: 'fg3p q3p', rapm: 'rapm qual', pax: 'pax', wpa: 'wpa', ts: 'ts qual qts', usg: 'usg qual', c_pts: 'clpts clutch', c_pm: 'clpm clutch', c_fgp: 'clfgp clutch', c_min: 'clmin clutch'};
+  const DU_BOARDS = [{k: 'd_w', t: 'Duels won', g: 'duels'}, {k: 'd_net', t: 'Duel balance', g: 'duels'}];
+  const BOARD_DEF = {d_w: 'dw duels', d_net: 'dnet duels', pts: 'pts qual', reb: 'reb qual', ast: 'ast qual', fg3p: 'fg3p q3p', rapm: 'rapm qual', pax: 'pax', wpa: 'wpa', ts: 'ts qual qts', usg: 'usg qual', c_pts: 'clpts clutch', c_pm: 'clpm clutch', c_fgp: 'clfgp clutch', c_min: 'clmin clutch'};
   const num = (v, d = 1, plus) => v == null ? '–' : `${plus && v > 0 ? '+' : ''}${rnd(+v, d).toLocaleString(LOCALE(), {maximumFractionDigits: d, minimumFractionDigits: d})}`;
   const scale = r => st.mode === 'tot' ? 1 : st.mode === 'p40' ? (r.min ? 40 / r.min : 0) : 1 / r.gp;
   const dec = () => st.mode === 'tot' ? 0 : 1;
@@ -3623,6 +3658,8 @@ const LEAD = (() => {
     if (c.k === 'ts') { const fga = r.fga2 + r.fga3, d = 2 * (fga + 0.44 * r.fta); return {v: d ? r.pts / d : null, txt: d ? num(100 * r.pts / d) : '–', q: q && d >= 2 * TS_MIN}; }
     if (c.k === 'rate') return {v: r[k], txt: num(r[k], 1, c.plus), q: q && r[k] != null};
     if (c.k === 'cl') return r[k] == null ? {v: null, txt: '–', q: false} : {v: r[k], txt: num(r[k], c.d || 0, c.plus), q: true};
+    if (c.k === 'riv') { if (!r.du) return {v: null, txt: '–', q: false}; const [, , pid, raw, , w, l] = r.du, n = raw ? nameOf(raw) : {first: '', sur: pid};
+      return {v: w + l, txt: `<span lang="en">${n.first ? n.first[0] + '. ' : ''}${n.sur}</span> ${w}–${l}`, q: true}; }
     if (c.k === 'clma') return r[c.a] == null ? {v: null, txt: '–', q: false} : {v: r[c.m], txt: `${r[c.m]}-${r[c.a]}`, q: true};
     if (c.k === 'ratio') return {v: r.tov ? r.ast / r.tov : null, txt: r.tov ? num(r.ast / r.tov, 2) : '–', q};
     return {v: null, txt: '–', q: false};
@@ -3632,7 +3669,9 @@ const LEAD = (() => {
   function load(){
     if (D) return Promise.resolve(D);
     if (!loading) loading = fetch(`${META.path}leaders.json?v=${encodeURIComponent(META.built)}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { for (const r of j.rows) if (r.cl) { const [, sec, pts, fgm2, fga2, fgm3, fga3, ftm, fta, , , , , pm] = r.cl;
-      Object.assign(r, {c_min: sec / 60, c_pts: pts, c_fgm: fgm2 + fgm3, c_fga: fga2 + fga3, c_ftm: ftm, c_fta: fta, c_pm: pm}); } return (D = j); });
+      Object.assign(r, {c_min: sec / 60, c_pts: pts, c_fgm: fgm2 + fgm3, c_fga: fga2 + fga3, c_ftm: ftm, c_fta: fta, c_pm: pm}); }
+      for (const r of j.rows) if (r.du) Object.assign(r, {d_w: r.du[0], d_l: r.du[1], d_net: r.du[0] - r.du[1]});
+      return (D = j); });
     return loading;
   }
   function rows(){
@@ -3645,14 +3684,20 @@ const LEAD = (() => {
     const me = state.data && player() ? player().pid : null;
     // every board takes the table's qualifiers (the 3-point board its attempt gate) and prints its value as the table does
     const val = {fg3p: r => r.fgm3 / r.fga3, ts: r => { const d = 2 * (r.fga2 + r.fga3 + 0.44 * r.fta); return d ? r.pts / d : null; }, rapm: r => r.rapm, usg: r => r.usg, pax: r => r.pax, wpa: r => r.wpa,
-      c_pts: r => r.c_pts, c_pm: r => r.c_pm, c_fgp: r => r.c_fgm / r.c_fga, c_min: r => r.c_min};
-    const txt = {fg3p: v => num(100 * v), ts: v => num(100 * v), rapm: v => num(v, 1, true), pax: v => num(v, 1, true), wpa: v => num(v, 2, true), c_pts: v => num(v, 0), c_pm: v => num(v, 0, true), c_fgp: v => num(100 * v), c_min: v => num(v)};
-    return (st.group === 'advanced' ? ADV_BOARDS : st.group === 'clutch' ? CL_BOARDS : BOARDS).map(b => {
-      const pool = D.rows.filter(r => b.g === 'clutch' ? cell(r, b.k).q : b.k === 'fg3p' ? r.fga3 >= (D.min_3pa || 15) : b.k === 'ts' ? cell(r, 'ts').q && !!r.q : r.q);
+      c_pts: r => r.c_pts, c_pm: r => r.c_pm, c_fgp: r => r.c_fgm / r.c_fga, c_min: r => r.c_min, d_w: r => r.d_w, d_net: r => r.d_net};
+    const txt = {fg3p: v => num(100 * v), ts: v => num(100 * v), rapm: v => num(v, 1, true), pax: v => num(v, 1, true), wpa: v => num(v, 2, true), c_pts: v => num(v, 0), c_pm: v => num(v, 0, true), c_fgp: v => num(100 * v), c_min: v => num(v), d_w: v => num(v, 0), d_net: v => num(v, 0, true)};
+    return (st.group === 'advanced' ? ADV_BOARDS : st.group === 'clutch' ? CL_BOARDS : st.group === 'duels' ? DU_BOARDS : BOARDS).map(b => {
+      const pool = D.rows.filter(r => b.g === 'clutch' || b.g === 'duels' ? cell(r, b.k).q : b.k === 'fg3p' ? r.fga3 >= (D.min_3pa || 15) : b.k === 'ts' ? cell(r, 'ts').q && !!r.q : r.q);
       const top = pool.map(r => ({r, v: (val[b.k] || (x => x[b.k] / x.gp))(r)})).filter(x => x.v != null).sort((a, c) => (c.v - a.v) || (c.r.gp - a.r.gp)).slice(0, 5);
       return `<button type="button" class="ld-board${st.sort === b.k && st.group === b.g ? ' on' : ''}" data-k="${b.k}" data-g="${b.g}"${b.m ? ` data-m="${b.m}"` : ''} data-def="${BOARD_DEF[b.k]}" data-def-at="ld-board-${b.k}"><b>${t(b.t)}</b><ol>${top.map(({r, v}) => { const n = nameOf(r.name), c = CLUBS[r.c] || {};
         return `<li${r.pid === me ? ' class="me"' : ''}><img src="${c.logo || ''}" alt="" width="20" height="20" loading="lazy"><span lang="en">${n.first.slice(0, 1)}. ${n.sur}</span><i>${(txt[b.k] || num)(v)}</i></li>`; }).join('')}</ol></button>`;
-    }).join('');
+    }).join('') + (st.group === 'duels' ? pairs() : '');
+  }
+  // the league's fiercest duels (build.py duel_pairs): the pairs of opponents with the most duels between them, the one who won more first
+  function pairs(){
+    const who = (pid, raw) => { const n = raw ? nameOf(raw) : {first: '', sur: pid}; return `${n.first ? n.first[0] + '. ' : ''}${n.sur}`; };
+    return `<div class="ld-board ld-pairs" data-def="dpair duels" tabindex="0"><b>${t('Fiercest duels')}</b><ol>${(D.duels || []).slice(0, 5).map(([pa, na, ca, pb, nb, cb, wa, wb]) =>
+      `<li><img src="${(CLUBS[ca] || {}).logo || ''}" alt="" width="20" height="20" loading="lazy"><span><a href="#${ca}/${pa}" lang="en">${who(pa, na)}</a> – <a href="#${cb}/${pb}" lang="en">${who(pb, nb)}</a></span><img src="${(CLUBS[cb] || {}).logo || ''}" alt="" width="20" height="20" loading="lazy"><i>${wa}–${wb}</i></li>`).join('')}</ol></div>`;
   }
   function render(){
     const el = $('#ld-wrap'); if (!D) { el.innerHTML = `<p class="ln-empty">${t('Loading…')}</p>`; return; }
@@ -3664,7 +3709,7 @@ const LEAD = (() => {
     $('#ld-qual').checked = st.qual; $('#ld-find').value = st.q;
     for (const b of $('#ld-group').children) b.setAttribute('aria-pressed', b.dataset.v === st.group);
     for (const b of $('#ld-mode').children) b.setAttribute('aria-pressed', b.dataset.v === st.mode);
-    $('#ld-mode').hidden = st.group === 'clutch';   // clutch columns are season totals in every mode
+    $('#ld-mode').hidden = st.group === 'clutch' || st.group === 'duels';   // clutch and duel columns are season totals in every mode
     $('#ld-boards').innerHTML = boards();
     const cols = ['gp', 'min', ...GROUPS[st.group]], list = rows(), me = state.data && player() ? player().pid : null;
     const th = k => { const c = COLS[k], on = st.sort === k; return `<th scope="col" class="n${on ? ' on' : ''}" data-k="${k}" aria-sort="${on ? (st.dir < 0 ? 'descending' : 'ascending') : 'none'}"${defSort(LEAD_DEF[k], `ld-${k}`)}><button type="button">${t(c.l)}${on ? `<i>${st.dir < 0 ? '▼' : '▲'}</i>` : ''}</button></th>`; };
@@ -3686,7 +3731,7 @@ const LEAD = (() => {
     let tm; $('#ld-find').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => { st.q = e.target.value.trim(); render(); $('#ld-find').focus(); }, 160); });
     $('#ld-wrap').addEventListener('click', e => { const th = e.target.closest('th[data-k]'); if (!th) return; const k = th.dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = COLS[k].inv ? 1 : -1; } render(); });
     // a board opens its table; the board already in view opens its definition instead
-    $('#ld-boards').addEventListener('click', e => { const b = e.target.closest('.ld-board'); if (!b || b.classList.contains('on')) return; st.group = b.dataset.g; st.sort = b.dataset.k; st.dir = -1; if (b.dataset.m) st.mode = b.dataset.m; render(); $('#ld-wrap').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); });
+    $('#ld-boards').addEventListener('click', e => { const b = e.target.closest('.ld-board'); if (!b || b.classList.contains('on') || !b.dataset.k) return; st.group = b.dataset.g; st.sort = b.dataset.k; st.dir = -1; if (b.dataset.m) st.mode = b.dataset.m; render(); $('#ld-wrap').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); });
     wired = true;
   }
   return {

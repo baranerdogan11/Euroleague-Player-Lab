@@ -173,7 +173,7 @@ test('on a 375px phone no card covers its number', async ({page}) => {
 // ---- coverage: every visible stat label on every page names entries of the glossary. Plain headings (who, which club,
 // when, against whom, the jersey number and the row's place) and the score-by-period table name no stat.
 const PLAIN = new Set(['', '#', 'Player', 'Club', 'Date', 'Rd', 'Opponent', 'Result', 'Position', 'Age', 'Height', 'Game', 'Line', 'Metric']);
-const LABELS = ['table thead th', '.tile', '.st-tile', '.split .k', '.xfg-row > div', '#role > div > span', '.gauge .k', '.ld-board', '.gm-ldr-c h3', '.gm-cmp .lab', '.cmp-m .lab', '#cmp-table tbody td:first-child', '#diet-cap', '#ap-cap', '#cmp-diet-t', '.cv-lead .cv-th > span'];
+const LABELS = ['table thead th', '.tile', '.st-tile', '.split .k', '.xfg-row > div', '#role > div > span', '.gauge .k', '.ld-board', '.gm-ldr-c h3', '.gm-cmp .lab', '.cmp-m .lab', '#cmp-table tbody td:first-child', '#diet-cap', '#ap-cap', '#du-cap', '#du-key > span', '#cmp-diet-t', '.cv-lead .cv-th > span'];
 test('every visible stat label on every page opens a glossary entry', async ({page}) => {
   test.setTimeout(240_000);
   await page.setViewportSize(DESKTOP.viewport);
@@ -199,7 +199,7 @@ test('every visible stat label on every page opens a glossary entry', async ({pa
     ['lineups by game', 'tab:game', () => document.querySelectorAll('#ln-wrap tbody tr').length > 0],
     ['glossary', '#glossary', () => document.querySelectorAll('#gl [data-id]').length > 50],
   ];
-  const groups = ['scoring', 'rebounds', 'playmaking', 'shooting', 'efficiency', 'advanced', 'clutch'];
+  const groups = ['scoring', 'rebounds', 'playmaking', 'shooting', 'efficiency', 'advanced', 'clutch', 'duels'];
   for (const g of groups) visits.push([`leaders ${g}`, `leaders:${g}`, () => document.querySelectorAll('#ld-wrap tbody tr').length > 0]);
   const bad = [], checked = [];
   for (const [name, where, probe] of visits) {

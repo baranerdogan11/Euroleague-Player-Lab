@@ -19,6 +19,8 @@ for t in ["events", "shot_context"]:      # play-by-play layer, present once eve
     con.execute(f"create view {t} as select * from read_parquet('{p}')" if os.path.exists(p) else f"create view {t} as select null::int game, null::int seq, null::varchar club, null::varchar playtype, null::int assisted where false")
 p = os.path.join(W, "assists.parquet")
 con.execute(f"create view assists as select * from read_parquet('{p}')" if os.path.exists(p) else "create view assists as select null::int game, null::int seq, null::varchar club, null::varchar passer, null::varchar scorer, null::int shot_seq, null::int pts where false")
+p = os.path.join(W, "duels.parquet")       # duels.py: blocks, steals and fouls paired with the opponent on the other end
+con.execute(f"create view duels as select * from read_parquet('{p}')" if os.path.exists(p) else "create view duels as select null::int game, null::int seq, null::varchar kind, null::varchar club, null::varchar player, null::varchar opp_club, null::varchar opp, null::varchar winner where false")
 p = os.path.join(W, "stints.parquet")      # lineup layer (lineups.py)
 con.execute(f"create view stints as select * from read_parquet('{p}')" if os.path.exists(p) else "create view stints as select null::int game, null::varchar club, null::int stint, null::varchar[] players, null::int sec, null::int pts, null::int opp_pts, null::int t0, null::int margin0 where false")
 p = os.path.join(W, "clutch_stints.parquet")      # clutch time (lineups.py): the part of each stint played in it, and each player's line
@@ -88,6 +90,18 @@ TESTS = [
     ("assists: shot charts mark as assisted exactly the made shots an assist points to", """
         select count(*) from shot_context c join shots s using (game, seq) full join (select game, shot_seq seq from assists where pts > 1) a using (game, seq)
         where (a.game is not null) != coalesce(c.assisted = 1, false)"""),
+    ("duels: blocks and steals per player per game reconcile with the box score", """
+        select count(*) from (
+          select b.game, b.player, b.blk, b.stl, count(d.game) filter (where d.kind = 'blk') nb, count(d.game) filter (where d.kind = 'stl') ns
+          from box b left join duels d on d.game = b.game and d.player = b.player
+          where b.game in (select distinct game from duels) group by all having nb != b.blk or ns != b.stl)"""),
+    ("duels: one row per personal foul in the play-by-play (the box score's PF does not always count offensive and unsportsmanlike fouls)", """
+        select count(*) from (select game, player, count(*) n from events where playtype in ('CM', 'OF', 'CMU_DI', 'CMU_FL') and club is not null and player is not null group by all) e
+        full join (select game, player, count(*) n from duels where kind = 'foul' group by all) d using (game, player) where e.n is distinct from d.n"""),
+    ("duels: the opponent played for the other club in that game, and the winner is one of the two", """
+        select count(*) from duels d left join box b on b.game = d.game and b.player = d.opp
+        where d.opp is not null and (b.club is distinct from d.opp_club or d.opp_club = d.club or d.winner not in (d.player, d.opp))"""),
+    ("duels: at least 95% of blocks, steals and fouls paired with an opponent", "select count(*) from (select 1 from duels having count(*) > 0 and count(opp) < 0.95 * count(*))"),
     ("events: every shot in a game with play-by-play has a context row", "select count(*) from shots s left join shot_context c using (game, seq) where s.game in (select distinct game from events) and c.game is null"),
     ("stints: five players on the floor in every stint", "select count(*) from stints where len(players) != 5"),
     ("stints: points per club per game reconcile with the final score", """

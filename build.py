@@ -69,6 +69,52 @@ CLUTCH_KEYS = ("pts", "fgm2", "fga2", "fgm3", "fga3", "ftm", "fta", "reb", "ast"
 CLUTCH_P = {r[0]: dict(zip(("g", "sec") + CLUTCH_KEYS, r[1:])) for r in con.execute(
     f"select player, count(*), sum(sec)::int, {', '.join(f'sum({k})::int' for k in CLUTCH_KEYS)} from clutch_players where sec > 0 or pts + fga2 + fga3 + fta > 0 group by 1").fetchall()}
 
+# duels (duels.py): every block, steal and personal foul paired with the opposing player on the other end of it; the blocker,
+# the stealer and the player fouled win the duel. DUEL_W[(winner, loser)] = [blocks, steals, fouls drawn]
+_p = os.path.join(W, "duels.parquet")
+con.execute(f"create view duels as select * from read_parquet('{_p}')" if os.path.exists(_p) else "create view duels as select null::int game, null::int seq, null::varchar kind, null::varchar player, null::varchar opp, null::varchar winner where false")
+DUEL_W = {}
+for w, l, kind, n in con.execute("""select winner, case when winner = player then opp else player end loser, kind, count(*)::int from duels
+                                    where opp is not null and winner is not null group by all""").fetchall():
+    DUEL_W.setdefault((w, l), [0, 0, 0])[("blk", "stl", "foul").index(kind)] = n
+DUEL_BY = {}                                     # player -> {"won": {opponent: [b, s, f]}, "lost": {opponent: [b, s, f]}}
+for (w, l), v in DUEL_W.items():
+    DUEL_BY.setdefault(w, {"won": {}, "lost": {}})["won"][l] = v
+    DUEL_BY.setdefault(l, {"won": {}, "lost": {}})["lost"][w] = v
+DUEL_TOP = 6                                     # opponents listed each way on the player page
+
+
+def player_duels(player):
+    """A player's duels this season: w and l = duels he won and lost; won = the opponents he beat most, lost = those who beat
+    him most, each [pid, name, club page, blocks, steals, fouls drawn] by the winner; rival = the opponent he met most,
+    [pid, name, club page, won, lost]. None before his first duel."""
+    d = DUEL_BY.get(player)
+    if not d:
+        return None
+    ent = lambda o, v: ["P" + o, PNAME.get(o), ACTIVE_CLUB.get(o), *v]
+    top = lambda m: [ent(o, v) for o, v in sorted(m.items(), key=lambda x: (-sum(x[1]), -x[1][0], -x[1][1], x[0]))[:DUEL_TOP]]
+    met = {o: (sum(d["won"].get(o, [])), sum(d["lost"].get(o, []))) for o in d["won"].keys() | d["lost"].keys()}
+    r = min(met, key=lambda o: (-sum(met[o]), -met[o][0], o))
+    return {"w": sum(sum(v) for v in d["won"].values()), "l": sum(sum(v) for v in d["lost"].values()), "won": top(d["won"]), "lost": top(d["lost"]),
+            "rival": ["P" + r, PNAME.get(r), ACTIVE_CLUB.get(r), *met[r]]}
+
+
+def duel_pairs(n=10):
+    """The league's fiercest duels: the pairs of opponents with the most duels between them this season, each
+    [pid a, name a, club a, pid b, name b, club b, a won, b won, blocks, steals, fouls drawn], a the one who won more."""
+    pairs = {}
+    for (w, l), v in DUEL_W.items():
+        k = tuple(sorted((w, l)))
+        p = pairs.setdefault(k, {k[0]: 0, k[1]: 0, "v": [0, 0, 0]})
+        p[w] += sum(v)
+        p["v"] = [a + b for a, b in zip(p["v"], v)]
+    clubs = dict(con.execute("select player, any_value(club) from duels group by 1").fetchall())
+    out = []
+    for (x, y), p in pairs.items():
+        a, b = (x, y) if p[x] >= p[y] else (y, x)
+        out.append(["P" + a, PNAME.get(a), ACTIVE_CLUB.get(a) or clubs.get(a), "P" + b, PNAME.get(b), ACTIVE_CLUB.get(b) or clubs.get(b), p[a], p[b], *p["v"]])
+    return sorted(out, key=lambda r: (-(r[6] + r[7]), -r[8], -r[9], r[0], r[3]))[:n]
+
 
 def club_clutch(code):
     """The club's clutch time this season: record in the games that reached it, points both ways, net rating per 100 possessions
@@ -340,7 +386,7 @@ for c in clubs:
                         "birth": str(r["birth_date"]) if r["birth_date"] else None, "country": r["country"],
                         "photo": f"photos/{r['player']}.webp" if os.path.exists(os.path.join(ROOT, "photos", f"{r['player']}.webp")) else None,
                         "cur": {"tot": tot, "log": log, "absent": absent, "shots": shots, "games": games, "xfg": xfg, "profile": profile_of(r["player"], gidx), "role": role, "role_g": role_g, "pos_group": pos_group(r["position"]),
-                                "partners": assist_partners(r["player"], tot["ast"]), "clutch": CLUTCH_P.get(r["player"])}})
+                                "partners": assist_partners(r["player"], tot["ast"]), "clutch": CLUTCH_P.get(r["player"]), "duels": player_duels(r["player"])}})
     collected[code] = players
 
 # league percentiles among rotation players (3+ games, 10+ minutes a game), per game and per 40 minutes; turnovers inverted so higher is better
@@ -999,9 +1045,10 @@ def leaders_json():
                              "usg": role.get("usg"), "ast_pct": role.get("ast_pct"), "tov_pct": role.get("tov_pct"), "reb_pct": role.get("reb_pct"),
                              "rapm": role.get("rapm"), "rapm_o": role.get("rapm_o"), "rapm_d": role.get("rapm_d"), "wpa": role.get("wpa"), "pax": round(xf["pts"] - xf["xpts"], 2) if xf else None,
                              "q": int(t["gp"] >= need and t["min"] / t["gp"] >= LB_MPG),
-                             **({"cl": [cl[k] for k in ("g", "sec") + CLUTCH_KEYS]} if (cl := p["cur"].get("clutch")) else {})})
+                             **({"cl": [cl[k] for k in ("g", "sec") + CLUTCH_KEYS]} if (cl := p["cur"].get("clutch")) else {}),
+                             **({"du": [du["w"], du["l"], *du["rival"]]} if (du := p["cur"].get("duels")) else {})})
     out = {"season": SEASON, "built": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"), "rounds": rounds, "min_gp": L.get("min_gp"), "min_mpg": L.get("min_mpg", LB_MPG),
-           "min_3pa": L.get("min_3pa"), "provisional": bool(L.get("provisional")), "games": cg, "rows": out_rows}
+           "min_3pa": L.get("min_3pa"), "provisional": bool(L.get("provisional")), "games": cg, "rows": out_rows, "duels": duel_pairs()}
     drift_check(PREV_LEADERS, out)
     json.dump(out, open(os.path.join(OUT, "leaders.json"), "w"), separators=(",", ":"), ensure_ascii=False)
     return {"n": len(out_rows)}
