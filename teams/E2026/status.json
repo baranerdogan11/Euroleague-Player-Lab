@@ -1,12 +1,12 @@
 {
  "season": "E2026",
- "checked_at": "2026-12-10T06:29:11Z",
+ "checked_at": "2026-12-10T20:02:23Z",
  "clubs": 20,
  "players": 350,
- "games": 150,
- "shots": 19763,
- "box_lines": 3590,
- "tests": 41,
+ "games": 151,
+ "shots": 19897,
+ "box_lines": 3614,
+ "tests": 45,
  "failures": 0,
  "warnings": 3,
  "warning_list": [
