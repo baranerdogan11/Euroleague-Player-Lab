@@ -1,6 +1,8 @@
 {
- "checked": "2026-12-09 15:41 UTC",
- "against": "2026-12-09 15:24 UTC",
+ "checked": "2026-12-10 06:29 UTC",
+ "against": "2026-12-09 15:41 UTC",
  "failures": [],
- "warnings": []
+ "warnings": [
+  "1 player line(s) gone: CALE, MYLES (ASV)"
+ ]
 }
