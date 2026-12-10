@@ -17,6 +17,7 @@ import sys
 import duckdb
 import drift
 import forecast
+import lab
 import rapm
 import winprob
 
@@ -1056,7 +1057,7 @@ card = json.load(open(card_path)) if os.path.exists(card_path) else None
 meta = {"season": SEASON, "label": label(SEASON), "model": {"version": card["version"], "trained_on": card["trained_on"], "training_seasons": card.get("training_seasons", [card["trained_on"]]), "logloss": card["metrics_test"][card["chosen"]]["logloss"],
                                                            "auc": card["metrics_test"][card["chosen"]]["auc"], "n_shots": card["n_shots"]} if card else None, "clubs": [{"code": c["club"], "name": c["name"], "short": c["short"], "country": c["country"], "city": c["city"], "logo": c["logo"], "base": PALETTES.get(c["club"], DEFAULT_PALETTE)[0], "accent": PALETTES.get(c["club"], DEFAULT_PALETTE)[1]} for c in clubs],
         "league_n": league_n, "pool_rule": "3+ games, 10+ minutes a game", "league": league, "def_adjusted": DEF_ADJ is not None,
-        "ratings": club_ratings(), "clutch": {c: [v["g"], v["w"], v["l"], v["n"]] for c, v in CLUTCH_C.items() if v}, "standings": standings(), "forecast": forecast.build(SEASON), "lineups": lineups_json(), "medians": medians, "leaders": LEADERS,
+        "ratings": club_ratings(), "clutch": {c: [v["g"], v["w"], v["l"], v["n"]] for c, v in CLUTCH_C.items() if v}, "standings": standings(), "forecast": forecast.build(SEASON), "lab": lab.build(SEASON, con), "lineups": lineups_json(), "medians": medians, "leaders": LEADERS,
         "roster": [{"pid": p["pid"], "name": p["name"], "club": code, "dorsal": p["dorsal"], "pos": p["cur"]["pos_group"], "ph": 1 if p["photo"] else 0,
                     "lr": [LB_RANK[k].get(p["pid"], 0) for k in ("pts", "reb", "ast", "fg3")]} for code, ps in collected.items() for p in ps],
         "priors": {"league_quality": PRIORS["league_quality"], "k_skill": PRIORS["k_skill"], "k_quality": PRIORS["k_quality"], "reference_season": PRIORS["reference_season"],
