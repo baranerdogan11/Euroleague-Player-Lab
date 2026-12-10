@@ -16,7 +16,7 @@ for t in ["clubs", "players", "roster_stints", "games", "box", "shots"]:
     con.execute(f"create view {t} as select * from read_parquet('{os.path.join(W, t + '.parquet')}')")
 for t in ["events", "shot_context"]:      # play-by-play layer, present once events.py has run
     p = os.path.join(W, t + ".parquet")
-    con.execute(f"create view {t} as select * from read_parquet('{p}')" if os.path.exists(p) else f"create view {t} as select null::int game, null::int seq, null::varchar club, null::varchar playtype, null::int assisted where false")
+    con.execute(f"create view {t} as select * from read_parquet('{p}')" if os.path.exists(p) else f"create view {t} as select null::int game, null::int seq, null::varchar club, null::varchar player, null::varchar playtype, null::int assisted where false")
 p = os.path.join(W, "assists.parquet")
 con.execute(f"create view assists as select * from read_parquet('{p}')" if os.path.exists(p) else "create view assists as select null::int game, null::int seq, null::varchar club, null::varchar passer, null::varchar scorer, null::int shot_seq, null::int pts where false")
 p = os.path.join(W, "duels.parquet")       # duels.py: blocks, steals and fouls paired with the opponent on the other end
