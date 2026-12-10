@@ -188,6 +188,8 @@ test('every visible stat label on every page opens a glossary entry', async ({pa
     ['compare', '#compare', () => document.querySelector('#cmp-panel')?.getBoundingClientRect().height > 200],
     ['standings', '#standings', () => document.querySelectorAll('#st-body tr').length > 5],
     ['standings ratings', '#standings/ratings', () => document.querySelectorAll('#st-rt-body tr').length > 5],
+    ['standings factors', '#standings/factors/efg', () => document.querySelectorAll('#st-ff-body tr').length > 5],
+    ['standings factors defence', '#standings/factors/drb', () => document.querySelectorAll('#st-ff-body tr').length > 5],
     ['standings forecast', '#standings/forecast', () => document.querySelectorAll('#st-fc-body tr').length > 5],
     ['games', '#games', () => document.querySelectorAll('#gs-list a').length > 0],
     ['game', `#game/${meta.game}`, () => document.querySelectorAll('#game .gm-ldr-c').length === 4],
