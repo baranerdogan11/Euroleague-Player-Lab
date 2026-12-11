@@ -1,6 +1,14 @@
 {
- "checked": "2026-12-11 08:17 UTC",
- "against": "2026-12-10 22:12 UTC",
+ "checked": "2026-12-11 18:07 UTC",
+ "against": "2026-12-11 08:17 UTC",
  "failures": [],
- "warnings": []
+ "warnings": [
+  "PRADILLA, JAIME (MAD): pts corrected 83 -> 85 (0 new game(s))",
+  "PRADILLA, JAIME (MAD): fga2 corrected 37 -> 38 (0 new game(s))",
+  "PRADILLA, JAIME (MAD): pax corrected -3.4 -> -3.3 (0 new game(s))",
+  "PRADILLA, JAIME (MAD): wpa corrected 0.64 -> 0.7 (0 new game(s))",
+  "FELIZ, ANDRES (MAD): pts corrected 210 -> 208 (0 new game(s))",
+  "FELIZ, ANDRES (MAD): fga2 corrected 88 -> 87 (0 new game(s))",
+  "FELIZ, ANDRES (MAD): pax corrected 10.46 -> 10.36 (0 new game(s))"
+ ]
 }
