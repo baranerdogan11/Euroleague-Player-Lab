@@ -1,17 +1,17 @@
 {
  "season": "E2026",
- "generated_at": "2026-12-17 21:12 UTC",
+ "generated_at": "2026-12-17 22:17 UTC",
  "pipeline": {
   "last": {
    "date": "2026-12-17",
-   "at": "2026-12-17T21:12:49Z",
+   "at": "2026-12-17T22:17:41Z",
    "ok": true,
-   "games": 173,
-   "shots": 22780,
+   "games": 174,
+   "shots": 22917,
    "players": 352,
    "failures": 0,
    "ci": true,
-   "run_id": "50158453401"
+   "run_id": "50170778680"
   },
   "history": [
    {
@@ -665,14 +665,14 @@
    },
    {
     "date": "2026-12-17",
-    "at": "2026-12-17T21:12:49Z",
+    "at": "2026-12-17T22:17:41Z",
     "ok": true,
-    "games": 173,
-    "shots": 22780,
+    "games": 174,
+    "shots": 22917,
     "players": 352,
     "failures": 0,
     "ci": true,
-    "run_id": "50158453401"
+    "run_id": "50170778680"
    }
   ],
   "tests": 45,
@@ -693,9 +693,9 @@
  },
  "freshness": {
   "scheduled": 380,
-  "played": 173,
+  "played": 174,
   "last_played_date": "2026-12-17",
-  "next_game_date": "2026-12-17",
+  "next_game_date": "2026-12-18",
   "last_round": 18,
   "days_since_last_game": 0,
   "rounds": [
@@ -787,7 +787,7 @@
    {
     "round": 18,
     "scheduled": 10,
-    "played": 3
+    "played": 4
    },
    {
     "round": 19,
@@ -908,7 +908,7 @@
     "shots": 1313,
     "actual": 0.4943,
     "predicted": 0.4891,
-    "pae_ctx": 36.49,
+    "pae_ctx": 36.51,
     "logloss": 0.6269,
     "brier": 0.2211,
     "logloss_constant": 0.6939
@@ -918,8 +918,8 @@
     "shots": 1328,
     "actual": 0.4511,
     "predicted": 0.4692,
-    "pae_ctx": -44.35,
-    "logloss": 0.6132,
+    "pae_ctx": -44.41,
+    "logloss": 0.6131,
     "brier": 0.2141,
     "logloss_constant": 0.6894
    },
@@ -927,7 +927,7 @@
     "round": 4,
     "shots": 1306,
     "actual": 0.4556,
-    "predicted": 0.4577,
+    "predicted": 0.4576,
     "pae_ctx": 13.95,
     "logloss": 0.6345,
     "brier": 0.2229,
@@ -938,7 +938,7 @@
     "shots": 1307,
     "actual": 0.4744,
     "predicted": 0.4822,
-    "pae_ctx": 10.95,
+    "pae_ctx": 10.93,
     "logloss": 0.6234,
     "brier": 0.2188,
     "logloss_constant": 0.6918
@@ -948,7 +948,7 @@
     "shots": 1325,
     "actual": 0.48,
     "predicted": 0.4824,
-    "pae_ctx": 12.84,
+    "pae_ctx": 12.85,
     "logloss": 0.6122,
     "brier": 0.2138,
     "logloss_constant": 0.6924
@@ -958,7 +958,7 @@
     "shots": 1324,
     "actual": 0.4773,
     "predicted": 0.4789,
-    "pae_ctx": 23.76,
+    "pae_ctx": 23.77,
     "logloss": 0.6284,
     "brier": 0.2205,
     "logloss_constant": 0.6921
@@ -970,7 +970,7 @@
     "predicted": 0.4928,
     "pae_ctx": -16.35,
     "logloss": 0.6208,
-    "brier": 0.2183,
+    "brier": 0.2182,
     "logloss_constant": 0.6923
    },
    {
@@ -978,7 +978,7 @@
     "shots": 1305,
     "actual": 0.4881,
     "predicted": 0.4765,
-    "pae_ctx": 56.04,
+    "pae_ctx": 56.07,
     "logloss": 0.6263,
     "brier": 0.2198,
     "logloss_constant": 0.6933
@@ -988,7 +988,7 @@
     "shots": 1332,
     "actual": 0.461,
     "predicted": 0.4759,
-    "pae_ctx": -37.29,
+    "pae_ctx": -37.28,
     "logloss": 0.6187,
     "brier": 0.2154,
     "logloss_constant": 0.6904
@@ -1028,7 +1028,7 @@
     "shots": 1308,
     "actual": 0.4717,
     "predicted": 0.4675,
-    "pae_ctx": 29.01,
+    "pae_ctx": 28.99,
     "logloss": 0.6184,
     "brier": 0.2155,
     "logloss_constant": 0.6916
@@ -1038,7 +1038,7 @@
     "shots": 1286,
     "actual": 0.4533,
     "predicted": 0.4729,
-    "pae_ctx": -30.45,
+    "pae_ctx": -30.44,
     "logloss": 0.6269,
     "brier": 0.2196,
     "logloss_constant": 0.6896
@@ -1048,7 +1048,7 @@
     "shots": 1358,
     "actual": 0.4669,
     "predicted": 0.4831,
-    "pae_ctx": -34.09,
+    "pae_ctx": -34.08,
     "logloss": 0.6236,
     "brier": 0.2186,
     "logloss_constant": 0.6911
@@ -1065,75 +1065,75 @@
    },
    {
     "round": 18,
-    "shots": 401,
-    "actual": 0.5112,
-    "predicted": 0.4965,
-    "pae_ctx": 22.49,
-    "logloss": 0.652,
-    "brier": 0.2304,
-    "logloss_constant": 0.6957
+    "shots": 538,
+    "actual": 0.5,
+    "predicted": 0.4725,
+    "pae_ctx": 48.97,
+    "logloss": 0.6505,
+    "brier": 0.23,
+    "logloss_constant": 0.6945
    }
   ],
   "live_deciles": [
    {
-    "n": 2282,
+    "n": 2292,
     "predicted": 0.282,
     "actual": 0.288
    },
    {
-    "n": 2280,
+    "n": 2295,
     "predicted": 0.343,
-    "actual": 0.329
+    "actual": 0.331
    },
    {
-    "n": 2274,
+    "n": 2301,
     "predicted": 0.367,
-    "actual": 0.368
+    "actual": 0.365
    },
    {
-    "n": 2284,
+    "n": 2285,
     "predicted": 0.386,
-    "actual": 0.364
+    "actual": 0.365
    },
    {
-    "n": 2275,
+    "n": 2287,
     "predicted": 0.406,
-    "actual": 0.41
+    "actual": 0.411
    },
    {
-    "n": 2274,
+    "n": 2291,
     "predicted": 0.43,
-    "actual": 0.413
+    "actual": 0.414
    },
    {
-    "n": 2278,
-    "predicted": 0.47,
-    "actual": 0.453
+    "n": 2294,
+    "predicted": 0.469,
+    "actual": 0.452
    },
    {
-    "n": 2277,
-    "predicted": 0.55,
-    "actual": 0.537
+    "n": 2288,
+    "predicted": 0.549,
+    "actual": 0.539
    },
    {
-    "n": 2279,
-    "predicted": 0.65,
-    "actual": 0.654
+    "n": 2292,
+    "predicted": 0.649,
+    "actual": 0.652
    },
    {
-    "n": 2277,
-    "predicted": 0.864,
-    "actual": 0.878
+    "n": 2292,
+    "predicted": 0.863,
+    "actual": 0.877
    }
   ],
   "live_summary": {
-   "shots": 22780,
-   "logloss": 0.625,
+   "shots": 22917,
+   "logloss": 0.6251,
    "brier": 0.2192,
    "actual": 0.4694,
-   "predicted": 0.4747,
+   "predicted": 0.4742,
    "logloss_constant": 0.6913,
-   "pae_ctx_per100": 0.44
+   "pae_ctx_per100": 0.55
   },
   "reference_rounds": [
    {
@@ -1573,14 +1573,14 @@
   "constant_baseline": 0.474
  },
  "shooter_coverage": {
-  "shots": 22780,
-  "known_shooter_share": 0.768
+  "shots": 22917,
+  "known_shooter_share": 0.769
  },
  "api": {
   "url": "https://euroleague-xfg.onrender.com",
   "reachable": true,
-  "latency_ms": 352,
-  "cold_start_ms": null,
+  "latency_ms": 319,
+  "cold_start_ms": 46227,
   "model_version": "2026-10-16",
   "model_sha256": "595a07c6039c"
  },
