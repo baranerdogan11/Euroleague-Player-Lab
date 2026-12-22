@@ -1,8 +1,6 @@
 {
- "checked": "2026-12-22 03:58 UTC",
- "against": "2026-12-21 02:40 UTC",
+ "checked": "2026-12-22 19:03 UTC",
+ "against": "2026-12-22 03:58 UTC",
  "failures": [],
- "warnings": [
-  "1 player line(s) gone: GERMAN, EUGENE (HTA)"
- ]
+ "warnings": []
 }
