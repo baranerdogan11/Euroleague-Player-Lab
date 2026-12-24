@@ -1,17 +1,17 @@
 {
  "season": "E2026",
- "generated_at": "2026-12-24 01:54 UTC",
+ "generated_at": "2026-12-24 04:28 UTC",
  "pipeline": {
   "last": {
    "date": "2026-12-24",
-   "at": "2026-12-24T01:54:14Z",
+   "at": "2026-12-24T04:28:20Z",
    "ok": true,
    "games": 190,
    "shots": 24998,
    "players": 353,
    "failures": 0,
    "ci": true,
-   "run_id": "51486246059"
+   "run_id": "51508992287"
   },
   "history": [
    {
@@ -665,14 +665,14 @@
    },
    {
     "date": "2026-12-24",
-    "at": "2026-12-24T01:54:14Z",
+    "at": "2026-12-24T04:28:20Z",
     "ok": true,
     "games": 190,
     "shots": 24998,
     "players": 353,
     "failures": 0,
     "ci": true,
-    "run_id": "51486246059"
+    "run_id": "51508992287"
    }
   ],
   "tests": 45,
@@ -1589,8 +1589,8 @@
  "api": {
   "url": "https://euroleague-xfg.onrender.com",
   "reachable": true,
-  "latency_ms": 104,
-  "cold_start_ms": 61218,
+  "latency_ms": 111,
+  "cold_start_ms": 51187,
   "model_version": "2026-10-16",
   "model_sha256": "595a07c6039c"
  },
