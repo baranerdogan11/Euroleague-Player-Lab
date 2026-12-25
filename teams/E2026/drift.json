@@ -1,6 +1,8 @@
 {
- "checked": "2026-12-24 04:27 UTC",
- "against": "2026-12-24 01:53 UTC",
+ "checked": "2026-12-25 04:07 UTC",
+ "against": "2026-12-24 04:27 UTC",
  "failures": [],
- "warnings": []
+ "warnings": [
+  "1 player line(s) gone: SHULGA, MAKSYM (MAD)"
+ ]
 }
