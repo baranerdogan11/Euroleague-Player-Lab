@@ -6,6 +6,13 @@
  "description": "One entry per rebuild that added games or shots.",
  "items": [
   {
+   "id": "52621354351",
+   "url": "https://elplayerlab.com/",
+   "title": "Update 2026-12-29 21:51 UTC: 191 games, 25,111 shots",
+   "content_text": "191 games in, 25,111 shots charted, 353 players with stats.",
+   "date_published": "2026-12-29T21:51:34Z"
+  },
+  {
    "id": "51508992287",
    "url": "https://elplayerlab.com/",
    "title": "Update 2026-12-24 04:28 UTC: 190 games, 24,998 shots",
@@ -277,13 +284,6 @@
    "title": "Update 2026-10-02 20:31 UTC: 30 games, 3,940 shots",
    "content_text": "30 games in, 3,940 shots charted, 324 players with stats.",
    "date_published": "2026-10-02T20:31:56Z"
-  },
-  {
-   "id": "36926856209",
-   "url": "https://elplayerlab.com/",
-   "title": "Update 2026-10-01 21:11 UTC: 24 games, 3,164 shots",
-   "content_text": "24 games in, 3,164 shots charted, 324 players with stats.",
-   "date_published": "2026-10-01T21:11:41Z"
   }
  ]
 }
