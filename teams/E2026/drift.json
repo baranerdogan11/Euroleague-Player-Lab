@@ -1,6 +1,8 @@
 {
- "checked": "2026-12-28 04:11 UTC",
- "against": "2026-12-27 02:56 UTC",
+ "checked": "2026-12-29 05:31 UTC",
+ "against": "2026-12-28 04:11 UTC",
  "failures": [],
- "warnings": []
+ "warnings": [
+  "6 player line(s) gone: LOYD, JORDAN (IST), BUTLER, JARED (RED), BALDWIN, PATRICK (RED), SATORANSKY, TOMAS (HTA), THEIS, DANIEL (TEL), WARREN, TJ (PRS)"
+ ]
 }
