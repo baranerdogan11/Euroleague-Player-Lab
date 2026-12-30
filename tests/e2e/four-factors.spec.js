@@ -56,6 +56,7 @@ test.describe('desktop', () => {
         for (const p of d.players) for (const g of ((p.cur && p.cur.games) || [])) seen.add(g.code);
         const z = () => ({fgm2: 0, fga2: 0, fgm3: 0, fga3: 0, ftm: 0, fta: 0, tov: 0, oreb: 0, dreb: 0}), me = z(), opp = z();
         for (const c of seen) { const g = await (await fetch(`${META.path}games/${c}.json`)).json(), o = g.home === code ? g.away : g.home;
+          if (g.home !== code && g.away !== code) continue; // a player who moved clubs brings games from his old club
           for (const k of Object.keys(me)) { me[k] += g.tot[code][k]; opp[k] += g.tot[o][k]; } }
         return {me, opp};
       }, club);
