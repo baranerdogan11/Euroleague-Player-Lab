@@ -1,11 +1,11 @@
 {
  "season": "E2026",
- "checked_at": "2026-12-30T02:54:43Z",
+ "checked_at": "2026-12-30T21:47:40Z",
  "clubs": 20,
  "players": 353,
- "games": 195,
- "shots": 25654,
- "box_lines": 4666,
+ "games": 199,
+ "shots": 26175,
+ "box_lines": 4762,
  "tests": 45,
  "failures": 0,
  "warnings": 3,
@@ -20,7 +20,7 @@
   },
   {
    "check": "shots: shot value consistent with distance (3s from 6.4 m out, 2s inside 7 m)",
-   "rows": 8
+   "rows": 9
   }
  ],
  "ok": true
