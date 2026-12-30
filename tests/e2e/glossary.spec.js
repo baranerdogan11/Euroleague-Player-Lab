@@ -142,7 +142,7 @@ test('the keyboard reaches a label, Enter opens its card with the focus on its l
 });
 
 // on a 375px phone, a card never covers the number it explains: tiles, splits, the role strip and table headings
-// (a player with shots, so the xFG row is there: a youth call-up with one short game has none)
+// (the club's most-used player, so every section is there: a youth call-up with a few minutes has no xFG row or usage trend)
 test('on a 375px phone no card covers its number', async ({page}) => {
   await page.setViewportSize({width: 375, height: 740});
   const problems = await prepare(page, {lang: 'tr'});
@@ -150,7 +150,7 @@ test('on a 375px phone no card covers its number', async ({page}) => {
   await settled(page);
   const code = await page.evaluate(() => META.clubs[0].code);
   await go(page, `#${code}`, () => document.body.classList.contains('cb-on'));
-  await go(page, `#${code}/${await page.evaluate(() => team().players.find(p => p.cur && p.cur.xfg && p.cur.tot && p.cur.tot.gp).pid)}`, () => document.querySelectorAll('#tiles .tile[data-def]').length === 7);
+  await go(page, `#${code}/${await page.evaluate(() => team().players.filter(p => p.cur && p.cur.tot && p.cur.tot.gp).sort((x, y) => y.cur.tot.min - x.cur.tot.min)[0].pid)}`, () => document.querySelectorAll('#tiles .tile[data-def]').length === 7);
   const labels = ['#tiles .tile:nth-child(3)', '#splits .split:nth-child(2) .k', '#role > div:nth-child(4) > span', '.xfg-row > div:nth-child(3)', '#trend thead th[data-def="usg"]'];
   for (const sel of labels) {
     await page.locator(sel).scrollIntoViewIfNeeded();
